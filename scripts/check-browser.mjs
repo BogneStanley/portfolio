@@ -26,6 +26,90 @@ async function checkWidth(page) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }
 
+async function scrollStory(page, progress) {
+  await page.locator('.home-story').evaluate((story, fraction) => {
+    const rect = story.getBoundingClientRect();
+    window.scrollTo(0, scrollY + rect.top + (rect.height - innerHeight) * fraction);
+  }, progress);
+}
+
+function storyContentFits(content) {
+  return (
+    content.getBoundingClientRect().bottom < content.nextElementSibling.getBoundingClientRect().top
+  );
+}
+
+async function checkStory(page, label) {
+  await open(page, '/');
+  const story = page.locator('.home-story[data-staged]');
+  await story.waitFor();
+  const active = story.locator('[data-current]');
+  assert.equal(await active.getAttribute('id'), 'presentation');
+  assert.equal(await page.locator('.home-story canvas').count(), 0);
+  assert.equal(
+    await page.locator('#home-title').evaluate((title) => {
+      const box = title.getBoundingClientRect();
+      const frame = title.closest('section').getBoundingClientRect();
+      return Math.abs(box.left + box.width / 2 - frame.left - frame.width / 2) < 2;
+    }),
+    true,
+  );
+
+  const stage = story.locator('.home-stage');
+  await scrollStory(page, 0.25);
+  await page.waitForFunction(() => {
+    const opacity = (id) => Number(getComputedStyle(document.getElementById(id)).opacity);
+    return opacity('presentation') > 0 && opacity('presentation') < 1 && opacity('selection') > 0;
+  });
+  const transitionTop = (await stage.boundingBox()).y;
+  await page.waitForFunction(
+    () => getComputedStyle(document.getElementById('selection')).opacity === '1',
+  );
+  assert.equal(await active.getAttribute('id'), 'selection');
+  assert.ok(Math.abs((await stage.boundingBox()).y - transitionTop) < 2, 'The stage stays fixed');
+  assert.ok(
+    await page.locator('.selection-content').evaluate(storyContentFits),
+    'The projects and the scene navigation must fit without overlapping',
+  );
+  await audit(page, label + ' projets choisis');
+
+  await scrollStory(page, 1);
+  await page.waitForFunction(
+    () => getComputedStyle(document.getElementById('contact-accueil')).opacity === '1',
+  );
+  assert.equal(await active.getAttribute('id'), 'contact-accueil');
+  await audit(page, label + ' invitation au contact');
+
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(
+    () => getComputedStyle(document.getElementById('presentation')).opacity === '1',
+  );
+  const next = page.getByRole('link', { name: 'Défiler', exact: true });
+  await next.focus();
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(
+    () => document.activeElement.closest('[data-home-panel]')?.id === 'selection',
+  );
+  await page.locator('#selection[data-current]').waitFor();
+  await page.waitForFunction(
+    () => getComputedStyle(document.getElementById('selection')).opacity === '1',
+  );
+  await page.goto('about:blank');
+  await open(page, '/#selection');
+  await page.locator('#selection[data-current]').waitFor();
+  await page.getByRole('link', { name: 'Continuer', exact: true }).click();
+  await page.waitForURL('**/#contact-accueil');
+  await page.locator('#contact-accueil[data-current]').waitFor();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await story.waitFor({ state: 'detached' });
+  assert.equal(
+    await page.locator('#selection').evaluate((panel) => getComputedStyle(panel).opacity),
+    '1',
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 try {
   const desktop = await browser.newContext({
     viewport: { width: 1440, height: 920 },
@@ -35,13 +119,29 @@ try {
   const page = await desktop.newPage();
   page.on('pageerror', (error) => errors.push(error.message));
   await open(page, '/');
-  assert.equal(await page.locator('.mesh-stage canvas').count(), 0);
+  assert.equal(await page.locator('.home-story[data-staged]').count(), 0);
   await page.keyboard.press('Tab');
   assert.equal(
     await page.evaluate(() => document.activeElement.textContent.trim()),
     'Aller au contenu',
   );
   await audit(page, 'accueil ordinateur');
+
+  const animationContext = await browser.newContext({ viewport: { width: 1440, height: 920 } });
+  const animationDesktop = await animationContext.newPage();
+  animationDesktop.on('pageerror', (error) => errors.push(error.message));
+  await checkStory(animationDesktop, 'accueil ordinateur');
+  await animationDesktop.setViewportSize({ width: 1440, height: 560 });
+  await animationDesktop.goto('about:blank');
+  await open(animationDesktop, '/');
+  await animationDesktop.locator('.home-story[data-staged]').waitFor();
+  await scrollStory(animationDesktop, 0.5);
+  await animationDesktop.locator('#selection[data-current]').waitFor();
+  assert.ok(
+    await animationDesktop.locator('.selection-content').evaluate(storyContentFits),
+    'The projects also fit with a short desktop viewport',
+  );
+  await animationContext.close();
 
   await open(page, '/projets');
   const projects = await page
@@ -118,27 +218,24 @@ try {
   );
   const phone = await mobile.newPage();
   phone.on('pageerror', (error) => errors.push(error.message));
+  await checkStory(phone, 'accueil mobile');
+  await phone.goto('about:blank');
   for (const path of ['/', '/projets', '/projets/freemopay', '/profil', '/contact']) {
     await open(phone, path);
     await checkWidth(phone);
     await audit(phone, `mobile ${path}`);
   }
   await phone.getByRole('button', { name: 'Assistant', exact: true }).click();
-  await phone.getByRole('dialog').getByLabel('Votre question').waitFor();
+  const mobileDialog = phone.getByRole('dialog');
+  await mobileDialog.getByLabel('Votre question').waitFor();
+  await mobileDialog.evaluate(async (dialog) => {
+    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+  });
   await audit(phone, 'assistant mobile');
 
-  const slow = await desktop.newPage();
-  await slow.route('**/visuals/mesh.webp', async (route) => {
-    await new Promise((done) => setTimeout(done, 2300));
-    await route.continue();
-  });
-  await slow.goto(new URL('/', base).href, { waitUntil: 'domcontentloaded' });
-  await slow.getByText('Chargement du visuel').waitFor();
-  assert.equal(await slow.getByRole('link', { name: 'Voir les projets' }).isEnabled(), true);
-  await slow.getByText('Chargement du visuel').waitFor({ state: 'hidden', timeout: 1250 });
   assert.deepEqual(errors, []);
   console.log(
-    'Navigation, mouvement réduit, fallback 3D, focus, presse-papiers et réseau lent validés.',
+    'Transitions d’accueil, navigation, mouvement réduit, fallback 3D, focus et presse-papiers validés.',
   );
 } finally {
   await browser.close();

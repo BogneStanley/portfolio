@@ -2,6 +2,6 @@
 
 Les pages sont prérendues puis hydratées par Angular. Les composants de route, l’assistant, GSAP et Three.js sont chargés à la demande. Le budget Angular du bundle initial reste fixé à 500 Ko pour l’avertissement.
 
-Les images restent dans le HTML. La scène filaire et la déformation d’image s’activent sur ordinateur compatible. Le mobile, une demande de réduction des animations et l’échec de WebGL sont couverts par le rendu statique ou les transitions courtes. Le loader accompagne le chargement réel de l’image du héros pendant une seconde au maximum.
+Les images restent dans le HTML. Sur l’accueil, un cadre fixe laisse défiler les scènes avec GSAP. Les scènes s’affichent dans l’ordre de lecture lorsque les animations sont réduites ou que la fenêtre est trop basse. La déformation des images des projets s’active avec WebGL sur ordinateur compatible.
 
-Les scripts de validation contrôlent les réponses Nginx, l’accessibilité avec axe, les parcours clavier, le réseau lent, le presse-papiers et les liens directs. Voir les [commandes de développement](developpement.md).
+Les scripts de validation contrôlent les réponses Nginx, l’accessibilité avec axe, les transitions d’accueil, les parcours clavier, le presse-papiers et les liens directs. Voir les [commandes de développement](developpement.md).
