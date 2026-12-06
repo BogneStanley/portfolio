@@ -67,6 +67,18 @@ async function checkStory(page, label) {
     );
   });
   const transitionTop = (await stage.boundingBox()).y;
+  const pausedFrame = () =>
+    page.evaluate(() => ({
+      scrollY,
+      displacement: document.querySelector('feDisplacementMap').getAttribute('scale'),
+      incomingOpacity: getComputedStyle(document.getElementById('selection-title')).opacity,
+    }));
+  const frame = await pausedFrame();
+  // Wait longer than the old snap delay and animation to catch any automatic advance.
+  await page.waitForTimeout(850);
+  assert.deepEqual(await pausedFrame(), frame, 'Pausing the scroll must hold the current frame');
+
+  await scrollStory(page, 0.5);
   await page.waitForFunction(
     () => getComputedStyle(document.querySelector('#selection .scene-cue')).opacity === '1',
   );

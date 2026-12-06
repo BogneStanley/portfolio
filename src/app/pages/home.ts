@@ -77,20 +77,6 @@ export class HomePage {
           end: 'bottom bottom',
           scrub: true,
           animation: timeline,
-          snap: {
-            delay: 0.22,
-            duration: { min: 0.24, max: 0.45 },
-            ease: 'power2.out',
-            inertia: false,
-            snapTo: (progress, trigger) => {
-              const position = progress * lastPanel;
-              const from = Math.floor(position);
-              const phase = position - from;
-              // A pause during a transition should end on a readable scene.
-              if (phase <= exitStart || phase >= enterEnd) return progress;
-              return (from + (trigger?.direction === -1 ? 0 : 1)) / lastPanel;
-            },
-          },
           onUpdate: ({ progress }) => {
             const nextPanel = Math.round(progress * lastPanel);
             if (nextPanel === currentPanel) return;
@@ -103,7 +89,6 @@ export class HomePage {
 
         const showPanel = (index: number): void => {
           const offset = (trigger.end - trigger.start) * (index / lastPanel);
-          trigger.getTween(true)?.kill?.();
           window.scrollTo({ top: index === 0 ? 0 : trigger.start + offset, behavior: 'instant' });
           trigger.update();
         };
