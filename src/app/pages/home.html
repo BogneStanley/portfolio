@@ -1,56 +1,18 @@
 <div class="home-story">
-  <svg class="scene-filter" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter
-        id="home-text-dissolve"
-        x="-20%"
-        y="-35%"
-        width="140%"
-        height="170%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.018 0.095"
-          numOctaves="2"
-          seed="8"
-          result="noise"
-        />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="noise"
-          scale="0"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-      </filter>
-    </defs>
-  </svg>
   <div class="home-stage">
     <section class="home-panel frame hero" id="presentation" aria-labelledby="home-title">
       <div class="hero-content">
         <p class="kicker"><span class="dot" aria-hidden="true"></span>{{ profile.role }}</p>
         <h1 id="home-title" class="display hero-title" tabindex="-1">
           Bogne
-          <span class="hero-surname">Stanley<span class="accent" aria-hidden="true">.</span></span>
+          <span class="hero-surname"
+            >Stanley<span class="scene-square" data-square aria-hidden="true"></span
+          ></span>
         </h1>
         <p class="lede">{{ profile.introduction }}</p>
         <a routerLink="/projets" class="action"
           >Voir les projets <span aria-hidden="true">↗</span></a
         >
-        <p class="location">{{ profile.location }}</p>
-        <ul class="technologies" aria-label="Technologies utilisées">
-          @for (tool of technologies; track tool.icon) {
-            <li [title]="tool.name">
-              <img
-                [ngSrc]="'/technologies/' + tool.icon + '.svg'"
-                width="25"
-                height="25"
-                [alt]="tool.name"
-              />
-            </li>
-          }
-        </ul>
       </div>
       <a [routerLink]="[]" fragment="selection" class="scene-cue"
         >Défiler <span aria-hidden="true">↓</span></a
@@ -65,11 +27,18 @@
     >
       <div class="selection-content frame">
         <header class="selection-heading">
-          <h2 class="section-title" id="selection-title">Projets choisis.</h2>
+          <h2 class="section-title" id="selection-title">
+            <app-scene-text text="Projets choisis" /><span
+              class="scene-square scene-square--white"
+              data-square
+              aria-hidden="true"
+            ></span>
+          </h2>
           <a routerLink="/projets" class="text-link"
             >Tous les projets <span aria-hidden="true">↗</span></a
           >
         </header>
+
         <div class="project-gallery">
           @for (project of selected; track project.id) {
             <article class="project-slide" [attr.aria-labelledby]="'home-' + project.id + '-title'">
@@ -81,14 +50,17 @@
                   [ngSrc]="project.image.src"
                   [alt]="project.image.alt"
                   fill
-                  sizes="(max-width: 680px) 90vw, 86vw"
+                  sizes="(max-width: 680px) 48vw, 50vw"
                 />
               </div>
               <div class="project-caption">
-                <div>
-                  <p>{{ categories[project.category] }}</p>
-                  <h3 [id]="'home-' + project.id + '-title'">{{ project.title }}</h3>
-                </div>
+                <p class="project-type"><app-scene-text [text]="categories[project.category]" /></p>
+                <h3 [id]="'home-' + project.id + '-title'">
+                  <app-scene-text [text]="project.title" />
+                </h3>
+                <p class="project-summary">
+                  <app-scene-text [text]="project.topics.join(' · ')" />
+                </p>
                 <a
                   [routerLink]="['/projets', project.id]"
                   class="text-link"
@@ -100,6 +72,7 @@
             </article>
           }
         </div>
+
         <a [routerLink]="[]" fragment="contact-accueil" class="scene-cue"
           >Continuer <span aria-hidden="true">↓</span></a
         >
@@ -113,8 +86,11 @@
       aria-labelledby="home-contact-title"
     >
       <div class="contact-content">
-        <h2 class="section-title" id="home-contact-title">Un projet en tête&nbsp;?</h2>
+        <h2 class="section-title" id="home-contact-title">
+          <app-scene-text [text]="'Un projet en tête ?'" />
+        </h2>
         <a routerLink="/contact" class="action">Me contacter <span aria-hidden="true">↗</span></a>
+        <span class="scene-square scene-square--contact" data-square aria-hidden="true"></span>
       </div>
       <a [routerLink]="[]" fragment="coordonnees" class="scene-cue"
         >Coordonnées <span aria-hidden="true">↓</span></a
@@ -129,14 +105,18 @@
     >
       <div class="footer-content">
         <h2 class="section-title" id="home-footer-title">
-          {{ profile.name }}<span class="accent" aria-hidden="true">.</span>
+          <app-scene-text [text]="profile.name" />
         </h2>
-        <p>{{ profile.location }}</p>
+        <p><app-scene-text [text]="profile.location" /></p>
         <address>
-          <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
-          <a [href]="'tel:' + profile.phoneHref">{{ profile.phone }}</a>
-          <a [href]="social.linkedin">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a [href]="social.github">GitHub <span aria-hidden="true">↗</span></a>
+          <a [href]="'mailto:' + profile.email"><app-scene-text [text]="profile.email" /></a>
+          <a [href]="'tel:' + profile.phoneHref"><app-scene-text [text]="profile.phone" /></a>
+          <a [href]="social.linkedin"
+            ><app-scene-text text="LinkedIn" /><span aria-hidden="true">↗</span></a
+          >
+          <a [href]="social.github"
+            ><app-scene-text text="GitHub" /><span aria-hidden="true">↗</span></a
+          >
         </address>
         <button
           type="button"
@@ -148,5 +128,8 @@
         </button>
       </div>
     </footer>
+    <div class="scene-wipe scene-wipe--hero" aria-hidden="true"></div>
+    <div class="scene-wipe scene-wipe--projects" aria-hidden="true"></div>
+    <div class="scene-wipe scene-wipe--contact" aria-hidden="true"></div>
   </div>
 </div>

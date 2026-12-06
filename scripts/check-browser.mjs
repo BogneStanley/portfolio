@@ -33,95 +33,212 @@ async function scrollStory(page, progress) {
   }, progress);
 }
 
+async function waitForSweep(page, name, hidden) {
+  await page.waitForFunction(
+    ({ name, hidden }) => {
+      const wipe = document.querySelector('.scene-wipe--' + name);
+      const style = getComputedStyle(wipe);
+      const bounds = style.clipPath.match(/^inset\(([^)]+)\)$/)?.[1];
+      const covered = bounds?.split(/\s+/).some((edge) => Number.parseFloat(edge) > 1);
+      const next = document.querySelector(hidden);
+      let opacity = 1;
+      for (
+        let element = next;
+        element && element.closest('.home-stage');
+        element = element.parentElement
+      ) {
+        opacity *= Number(getComputedStyle(element).opacity);
+      }
+      return Number(style.opacity) > 0 && covered && opacity <= 0.01;
+    },
+    { name, hidden },
+  );
+}
+
+async function waitForLetters(heading) {
+  await heading.locator('.scene-letter').first().waitFor({ state: 'attached' });
+  assert.ok((await heading.locator('.scene-letter').count()) > 4);
+  await heading.page().waitForFunction(
+    (id) => {
+      const title = document.getElementById(id);
+      return [...title.querySelectorAll('.scene-letter')].every((letter) => {
+        let opacity = 1;
+        for (
+          let element = letter;
+          element && element.closest('.home-stage');
+          element = element.parentElement
+        ) {
+          opacity *= Number(getComputedStyle(element).opacity);
+        }
+        return opacity > 0.98;
+      });
+    },
+    await heading.getAttribute('id'),
+  );
+}
+
+async function waitForProjectCaption(page, index) {
+  await waitForLetters(page.locator('.project-slide').nth(index).locator('.project-caption h3'));
+  await page.waitForFunction((index) => {
+    const slide = document.querySelectorAll('.project-slide')[index];
+    const image = slide.querySelector('.project-image').getBoundingClientRect();
+    const caption = slide.querySelector('.project-caption');
+    const link = caption.querySelector('a');
+    const box = caption.getBoundingClientRect();
+    return (
+      slide.hasAttribute('data-current') &&
+      Number(getComputedStyle(caption).opacity) > 0.95 &&
+      Number(getComputedStyle(link).opacity) > 0.95 &&
+      box.left > image.left + image.width * 0.65
+    );
+  }, index);
+}
+
 async function checkStory(page, label) {
   await open(page, '/');
   const story = page.locator('.home-story[data-staged]');
   await story.waitFor();
+  const hero = story.locator('.hero');
   const projects = story.locator('.selection');
   const slides = projects.locator('.project-slide');
+  const firstImage = slides.first().locator('.project-image');
   assert.equal(await slides.count(), 4);
-  assert.equal(await story.locator('.technologies img').count(), 6);
-  assert.equal(await story.locator('.hero').getAttribute('data-current'), '');
-  const beat = (time) => scrollStory(page, time / 6.12);
+  assert.equal(await hero.locator('.technologies').count(), 0);
+  assert.doesNotMatch(await hero.innerText(), /Yaoundé|Cameroun/i);
+  assert.equal(await hero.getAttribute('data-current'), '');
+  await hero.getByRole('heading', { name: /Bogne Stanley/ }).waitFor();
+  const beat = (time) => scrollStory(page, time / 8.8);
 
-  await beat(0.4);
-  await page.waitForFunction(() => {
-    const hero = document.querySelector('.hero');
-    const projects = document.querySelector('.selection');
-    return (
-      Number(getComputedStyle(hero).opacity) < 1 &&
-      projects.getBoundingClientRect().top > hero.getBoundingClientRect().top + 30 &&
-      Number(document.querySelector('feDisplacementMap').getAttribute('scale')) > 0
-    );
-  });
+  await beat(0.48);
+  await waitForSweep(page, 'hero', '#selection-title .scene-letter');
   const transitionFrame = () =>
     story.evaluate((element) => ({
       scrollY,
-      projectTop: element.querySelector('.selection').getBoundingClientRect().top,
-      heroOpacity: getComputedStyle(element.querySelector('.hero')).opacity,
+      wipe: getComputedStyle(element.querySelector('.scene-wipe--hero')).clipPath,
     }));
   const frame = await transitionFrame();
   await page.waitForTimeout(850);
   assert.deepEqual(await transitionFrame(), frame, 'Pausing the scroll holds the current frame');
-
-  await beat(1.04);
+  await beat(0.39);
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector('.project-caption')).opacity === '1',
+    (clip) => getComputedStyle(document.querySelector('.scene-wipe--hero')).clipPath !== clip,
+    frame.wipe,
   );
-  await audit(page, label + ' projets choisis');
 
-  await beat(1.5);
+  await beat(1.23);
   await page.waitForFunction(() => {
-    const slides = document.querySelectorAll('.project-slide');
-    const wipe = getComputedStyle(slides[1]).clipPath;
+    const letters = [...document.querySelectorAll('#selection-title .scene-letter')];
+    const opacities = letters.map((letter) => Number(getComputedStyle(letter).opacity));
+    return Math.min(...opacities) < 0.5 && Math.max(...opacities) > 0.5;
+  });
+  await beat(1.4);
+  await waitForLetters(projects.getByRole('heading', { name: /Projets choisis/ }));
+  await beat(1.81);
+  await page.waitForFunction(() => {
+    const gallery = document.querySelector('.project-gallery').getBoundingClientRect();
+    const image = document.querySelector('.project-image');
+    const box = image.getBoundingClientRect();
     return (
-      /^inset\(0px 0px 0px (?:[1-9][0-9]?(?:\.\d+)?)%\)$/.test(wipe) &&
-      getComputedStyle(slides[1].querySelector('.project-caption')).opacity === '0'
+      Number(getComputedStyle(image).opacity) > 0.9 &&
+      Math.abs(box.left + box.width / 2 - (gallery.left + gallery.width / 2)) < 25
     );
   });
-  await beat(2.04);
-  await page.waitForFunction(
-    () => getComputedStyle(document.querySelectorAll('.project-caption')[1]).opacity === '1',
-  );
+  const centered = (await firstImage.boundingBox()).x;
+  await beat(2.3);
+  await waitForProjectCaption(page, 0);
+  assert.ok((await firstImage.boundingBox()).x < centered - 24, 'The image slides left');
+  await audit(page, label + ' projets choisis');
 
-  await beat(4.04);
+  await beat(2.93);
+  await page.waitForFunction(() => {
+    const [first, second] = document.querySelectorAll('.project-image');
+    const gallery = document.querySelector('.project-gallery').getBoundingClientRect();
+    const next = second.getBoundingClientRect();
+    return (
+      first.getBoundingClientRect().right <= 1 &&
+      Math.abs(next.left + next.width / 2 - gallery.left - gallery.width / 2) < 25 &&
+      Number(getComputedStyle(second).opacity) > 0.9
+    );
+  });
+  for (const [index, time] of [
+    [1, 3.42],
+    [2, 4.54],
+    [3, 5.66],
+  ]) {
+    await beat(time);
+    await waitForProjectCaption(page, index);
+  }
+
+  await beat(6.3);
+  await waitForSweep(page, 'projects', '#home-contact-title .scene-letter');
+  await beat(6.98);
+  await page.waitForFunction(() => {
+    const letters = [...document.querySelectorAll('#home-contact-title .scene-letter')];
+    const opacity = (element) => Number(getComputedStyle(element).opacity);
+    return (
+      letters.some((letter) => opacity(letter) === 1) &&
+      letters.some((letter) => opacity(letter) < 0.9) &&
+      opacity(document.querySelector('.home-contact .action')) === 0
+    );
+  });
+  await beat(7.22);
+  await waitForLetters(story.locator('#home-contact-title'));
+  await story.getByRole('link', { name: 'Me contacter', exact: true }).waitFor();
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelectorAll('.project-caption')[3]).opacity === '1',
+    () => Number(getComputedStyle(document.querySelector('.home-contact .action')).opacity) > 0.98,
   );
-  await beat(5);
-  await story.locator('.home-contact[data-current]').waitFor();
   await audit(page, label + ' invitation au contact');
-  await beat(6.07);
+  await beat(7.64);
+  await waitForSweep(page, 'contact', '#home-footer-title .scene-letter');
+  await beat(8.7);
+  await waitForLetters(story.locator('#home-footer-title'));
   await story
     .locator('.home-footer[data-current]')
     .getByRole('link', { name: /LinkedIn/ })
     .waitFor();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.home-footer address .scene-letter')].every(
+      (letter) => Number(getComputedStyle(letter).opacity) > 0.98,
+    ),
+  );
   await audit(page, label + ' pied de page');
 
   await page.evaluate(() => scrollTo(0, 0));
+  await story.locator('.hero[data-current]').waitFor();
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector('.hero')).opacity === '1',
+    () => getComputedStyle(document.querySelector('.hero-content')).opacity === '1',
   );
   await page.getByRole('link', { name: 'Défiler', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() =>
+    document.activeElement.textContent.trim().startsWith('Tous les projets'),
+  );
   await page.keyboard.press('Tab');
   await projects.locator('.project-slide[data-current]').waitFor();
   await page.goto('about:blank');
   await open(page, '/#selection');
-  await projects.locator('.project-slide[data-current]').waitFor();
-  await page.getByRole('link', { name: 'Continuer', exact: true }).click();
-  await page.waitForURL('**/#contact-accueil');
+  await waitForLetters(projects.getByRole('heading', { name: /Projets choisis/ }));
+  await page.goto('about:blank');
+  await open(page, '/#contact-accueil');
   await story.locator('.home-contact[data-current]').waitFor();
-  await page.getByRole('link', { name: 'Coordonnées', exact: true }).click();
-  await page.waitForURL('**/#coordonnees');
+  await waitForLetters(story.locator('#home-contact-title'));
+  await page.goto('about:blank');
+  await open(page, '/#coordonnees');
   await story.locator('.home-footer[data-current]').waitFor();
+  await waitForLetters(story.locator('#home-footer-title'));
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await story.waitFor({ state: 'detached' });
   const staticSlides = page.locator('.project-slide');
   assert.equal(await staticSlides.count(), 4);
-  assert.equal(
-    await staticSlides.nth(1).evaluate((slide) => getComputedStyle(slide).clipPath),
-    'none',
+  assert.ok(
+    await staticSlides.evaluateAll((slides) =>
+      slides.every((slide) => {
+        const image = getComputedStyle(slide.querySelector('.project-image'));
+        const caption = getComputedStyle(slide.querySelector('.project-caption'));
+        return image.transform === 'none' && image.opacity === '1' && caption.opacity === '1';
+      }),
+    ),
   );
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
