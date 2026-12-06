@@ -193,3 +193,6 @@ figure {
   animation: none !important;
   transition: none !important;
 }
+main:has(app-home) + .site-footer {
+  display: none;
+}

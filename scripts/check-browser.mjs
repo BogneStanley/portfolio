@@ -33,100 +33,98 @@ async function scrollStory(page, progress) {
   }, progress);
 }
 
-function storyContentFits(content) {
-  return (
-    content.getBoundingClientRect().bottom < content.nextElementSibling.getBoundingClientRect().top
-  );
-}
-
 async function checkStory(page, label) {
   await open(page, '/');
   const story = page.locator('.home-story[data-staged]');
   await story.waitFor();
-  const active = story.locator('[data-current]');
-  assert.equal(await active.getAttribute('id'), 'presentation');
-  assert.equal(await page.locator('.home-story canvas').count(), 0);
-  assert.equal(
-    await page.locator('#home-title').evaluate((title) => {
-      const box = title.getBoundingClientRect();
-      const frame = title.closest('section').getBoundingClientRect();
-      return Math.abs(box.left + box.width / 2 - frame.left - frame.width / 2) < 2;
-    }),
-    true,
-  );
+  const projects = story.locator('.selection');
+  const slides = projects.locator('.project-slide');
+  assert.equal(await slides.count(), 4);
+  assert.equal(await story.locator('.technologies img').count(), 6);
+  assert.equal(await story.locator('.hero').getAttribute('data-current'), '');
+  const beat = (time) => scrollStory(page, time / 6.12);
 
-  const stage = story.locator('.home-stage');
-  await scrollStory(page, 0.25);
+  await beat(0.4);
   await page.waitForFunction(() => {
-    const opacity = (id) => Number(getComputedStyle(document.getElementById(id)).opacity);
+    const hero = document.querySelector('.hero');
+    const projects = document.querySelector('.selection');
     return (
-      opacity('presentation') > 0 &&
-      opacity('selection') > 0 &&
-      Number(document.querySelector('feDisplacementMap').getAttribute('scale')) > 0 &&
-      Number(getComputedStyle(document.getElementById('selection-title')).opacity) > 0
+      Number(getComputedStyle(hero).opacity) < 1 &&
+      projects.getBoundingClientRect().top > hero.getBoundingClientRect().top + 30 &&
+      Number(document.querySelector('feDisplacementMap').getAttribute('scale')) > 0
     );
   });
-  const transitionTop = (await stage.boundingBox()).y;
-  const pausedFrame = () =>
-    page.evaluate(() => ({
+  const transitionFrame = () =>
+    story.evaluate((element) => ({
       scrollY,
-      displacement: document.querySelector('feDisplacementMap').getAttribute('scale'),
-      incomingOpacity: getComputedStyle(document.getElementById('selection-title')).opacity,
+      projectTop: element.querySelector('.selection').getBoundingClientRect().top,
+      heroOpacity: getComputedStyle(element.querySelector('.hero')).opacity,
     }));
-  const frame = await pausedFrame();
-  // Wait longer than the old snap delay and animation to catch any automatic advance.
+  const frame = await transitionFrame();
   await page.waitForTimeout(850);
-  assert.deepEqual(await pausedFrame(), frame, 'Pausing the scroll must hold the current frame');
+  assert.deepEqual(await transitionFrame(), frame, 'Pausing the scroll holds the current frame');
 
-  await scrollStory(page, 0.5);
+  await beat(1.04);
   await page.waitForFunction(
-    () => getComputedStyle(document.querySelector('#selection .scene-cue')).opacity === '1',
-  );
-  assert.equal(await active.getAttribute('id'), 'selection');
-  assert.ok(Math.abs((await stage.boundingBox()).y - transitionTop) < 2, 'The stage stays fixed');
-  assert.ok(
-    await page.locator('.selection-content').evaluate(storyContentFits),
-    'The projects and the scene navigation must fit without overlapping',
+    () => getComputedStyle(document.querySelector('.project-caption')).opacity === '1',
   );
   await audit(page, label + ' projets choisis');
 
-  await scrollStory(page, 1);
+  await beat(1.5);
+  await page.waitForFunction(() => {
+    const slides = document.querySelectorAll('.project-slide');
+    const wipe = getComputedStyle(slides[1]).clipPath;
+    return (
+      /^inset\(0px 0px 0px (?:[1-9][0-9]?(?:\.\d+)?)%\)$/.test(wipe) &&
+      getComputedStyle(slides[1].querySelector('.project-caption')).opacity === '0'
+    );
+  });
+  await beat(2.04);
   await page.waitForFunction(
-    () => getComputedStyle(document.getElementById('contact-accueil')).opacity === '1',
+    () => getComputedStyle(document.querySelectorAll('.project-caption')[1]).opacity === '1',
   );
-  assert.equal(await active.getAttribute('id'), 'contact-accueil');
+
+  await beat(4.04);
+  await page.waitForFunction(
+    () => getComputedStyle(document.querySelectorAll('.project-caption')[3]).opacity === '1',
+  );
+  await beat(5);
+  await story.locator('.home-contact[data-current]').waitFor();
   await audit(page, label + ' invitation au contact');
+  await beat(6.07);
+  await story
+    .locator('.home-footer[data-current]')
+    .getByRole('link', { name: /LinkedIn/ })
+    .waitFor();
+  await audit(page, label + ' pied de page');
 
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForFunction(
-    () => getComputedStyle(document.getElementById('presentation')).opacity === '1',
+    () => getComputedStyle(document.querySelector('.hero')).opacity === '1',
   );
-  const next = page.getByRole('link', { name: 'Défiler', exact: true });
-  await next.focus();
+  await page.getByRole('link', { name: 'Défiler', exact: true }).focus();
   await page.keyboard.press('Tab');
-  await page.waitForFunction(
-    () => document.activeElement.closest('[data-home-panel]')?.id === 'selection',
-  );
-  await page.locator('#selection[data-current]').waitFor();
-  await page.waitForFunction(
-    () => getComputedStyle(document.getElementById('selection')).opacity === '1',
-  );
+  await projects.locator('.project-slide[data-current]').waitFor();
   await page.goto('about:blank');
   await open(page, '/#selection');
-  await page.locator('#selection[data-current]').waitFor();
+  await projects.locator('.project-slide[data-current]').waitFor();
   await page.getByRole('link', { name: 'Continuer', exact: true }).click();
   await page.waitForURL('**/#contact-accueil');
-  await page.locator('#contact-accueil[data-current]').waitFor();
+  await story.locator('.home-contact[data-current]').waitFor();
+  await page.getByRole('link', { name: 'Coordonnées', exact: true }).click();
+  await page.waitForURL('**/#coordonnees');
+  await story.locator('.home-footer[data-current]').waitFor();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await story.waitFor({ state: 'detached' });
+  const staticSlides = page.locator('.project-slide');
+  assert.equal(await staticSlides.count(), 4);
   assert.equal(
-    await page.locator('#selection').evaluate((panel) => getComputedStyle(panel).opacity),
-    '1',
+    await staticSlides.nth(1).evaluate((slide) => getComputedStyle(slide).clipPath),
+    'none',
   );
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
-
 try {
   const desktop = await browser.newContext({
     viewport: { width: 1440, height: 920 },
@@ -152,12 +150,6 @@ try {
   await animationDesktop.goto('about:blank');
   await open(animationDesktop, '/');
   await animationDesktop.locator('.home-story[data-staged]').waitFor();
-  await scrollStory(animationDesktop, 0.5);
-  await animationDesktop.locator('#selection[data-current]').waitFor();
-  assert.ok(
-    await animationDesktop.locator('.selection-content').evaluate(storyContentFits),
-    'The projects also fit with a short desktop viewport',
-  );
   await animationContext.close();
 
   await open(page, '/projets');

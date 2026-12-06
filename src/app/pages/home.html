@@ -27,12 +27,7 @@
     </defs>
   </svg>
   <div class="home-stage">
-    <section
-      class="home-panel frame hero"
-      id="presentation"
-      data-home-panel
-      aria-labelledby="home-title"
-    >
+    <section class="home-panel frame hero" id="presentation" aria-labelledby="home-title">
       <div class="hero-content">
         <p class="kicker"><span class="dot" aria-hidden="true"></span>{{ profile.role }}</p>
         <h1 id="home-title" class="display hero-title" tabindex="-1">
@@ -44,61 +39,114 @@
           >Voir les projets <span aria-hidden="true">↗</span></a
         >
         <p class="location">{{ profile.location }}</p>
+        <ul class="technologies" aria-label="Technologies utilisées">
+          @for (tool of technologies; track tool.icon) {
+            <li [title]="tool.name">
+              <img
+                [ngSrc]="'/technologies/' + tool.icon + '.svg'"
+                width="25"
+                height="25"
+                [alt]="tool.name"
+              />
+            </li>
+          }
+        </ul>
       </div>
-      <a [routerLink]="[]" fragment="selection" class="scene-cue">
-        Défiler <span aria-hidden="true">↓</span>
-      </a>
+      <a [routerLink]="[]" fragment="selection" class="scene-cue"
+        >Défiler <span aria-hidden="true">↓</span></a
+      >
     </section>
 
     <section
-      class="home-panel frame selection"
+      class="home-panel selection"
       id="selection"
-      data-home-panel
       tabindex="-1"
       aria-labelledby="selection-title"
     >
-      <div class="selection-content">
-        <h2 class="section-title" id="selection-title" data-enter>
-          Projets choisis<span class="accent" aria-hidden="true">.</span>
-        </h2>
-        <div class="selection-grid">
+      <div class="selection-content frame">
+        <header class="selection-heading">
+          <h2 class="section-title" id="selection-title">Projets choisis.</h2>
+          <a routerLink="/projets" class="text-link"
+            >Tous les projets <span aria-hidden="true">↗</span></a
+          >
+        </header>
+        <div class="project-gallery">
           @for (project of selected; track project.id) {
-            <article data-enter>
-              <a class="selection-link" [routerLink]="['/projets', project.id]">
-                <app-project-media [project]="project" [decorative]="true" />
-                <div class="selection-label">
-                  <div>
-                    <p>{{ categories[project.category] }}</p>
-                    <h3>{{ project.title }}</h3>
-                  </div>
-                  <span aria-hidden="true">↗</span>
+            <article class="project-slide" [attr.aria-labelledby]="'home-' + project.id + '-title'">
+              <div
+                class="project-image"
+                [class.project-image--mobile]="project.image.kind === 'mobile'"
+              >
+                <img
+                  [ngSrc]="project.image.src"
+                  [alt]="project.image.alt"
+                  fill
+                  sizes="(max-width: 680px) 90vw, 86vw"
+                />
+              </div>
+              <div class="project-caption">
+                <div>
+                  <p>{{ categories[project.category] }}</p>
+                  <h3 [id]="'home-' + project.id + '-title'">{{ project.title }}</h3>
                 </div>
-              </a>
+                <a
+                  [routerLink]="['/projets', project.id]"
+                  class="text-link"
+                  [attr.aria-label]="'Voir la fiche de ' + project.title"
+                >
+                  Voir la fiche <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </article>
           }
         </div>
-        <a routerLink="/projets" class="text-link selection-all" data-enter
-          >Tous les projets <span aria-hidden="true">↗</span></a
+        <a [routerLink]="[]" fragment="contact-accueil" class="scene-cue"
+          >Continuer <span aria-hidden="true">↓</span></a
         >
       </div>
-      <a [routerLink]="[]" fragment="contact-accueil" class="scene-cue" data-enter>
-        Continuer <span aria-hidden="true">↓</span>
-      </a>
     </section>
 
     <section
       class="home-panel frame home-contact"
       id="contact-accueil"
-      data-home-panel
       tabindex="-1"
       aria-labelledby="home-contact-title"
     >
       <div class="contact-content">
-        <h2 class="section-title" id="home-contact-title" data-enter>Un projet en tête&nbsp;?</h2>
-        <a routerLink="/contact" class="action" data-enter
-          >Me contacter <span aria-hidden="true">↗</span></a
-        >
+        <h2 class="section-title" id="home-contact-title">Un projet en tête&nbsp;?</h2>
+        <a routerLink="/contact" class="action">Me contacter <span aria-hidden="true">↗</span></a>
       </div>
+      <a [routerLink]="[]" fragment="coordonnees" class="scene-cue"
+        >Coordonnées <span aria-hidden="true">↓</span></a
+      >
     </section>
+
+    <footer
+      class="home-panel frame home-footer"
+      id="coordonnees"
+      tabindex="-1"
+      aria-labelledby="home-footer-title"
+    >
+      <div class="footer-content">
+        <h2 class="section-title" id="home-footer-title">
+          {{ profile.name }}<span class="accent" aria-hidden="true">.</span>
+        </h2>
+        <p>{{ profile.location }}</p>
+        <address>
+          <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+          <a [href]="'tel:' + profile.phoneHref">{{ profile.phone }}</a>
+          <a [href]="social.linkedin">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a [href]="social.github">GitHub <span aria-hidden="true">↗</span></a>
+        </address>
+        <button
+          type="button"
+          class="motion-option"
+          [attr.aria-pressed]="motion.requested()"
+          (click)="motion.toggle()"
+        >
+          Réduire les animations
+        </button>
+      </div>
+    </footer>
   </div>
 </div>
