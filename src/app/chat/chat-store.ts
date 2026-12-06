@@ -6,6 +6,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   sources: ChatSource[];
+  projectIds?: string[];
 }
 export const MAX_QUESTION_LENGTH = 500;
 

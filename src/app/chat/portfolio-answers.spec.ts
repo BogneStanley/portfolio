@@ -17,6 +17,7 @@ describe('Local portfolio answers', () => {
   });
   it('selects a named project and supports questions spanning multiple sections', () => {
     const detail = answerPortfolio('Parle-moi de Kusa');
+    expect(detail.projectIds).toEqual(['kusa']);
     expect(detail.text).toContain(PROJECTS.find((project) => project.id === 'kusa')!.description);
     expect(detail.text).not.toContain('FreemoPay');
     const combined = answerPortfolio('Quels sont ses projets et ses compétences ?');
@@ -40,6 +41,7 @@ describe('Local portfolio answers', () => {
     expect(answerPortfolio('Dans quelle ville est-il basé ?').text).toContain(PROFILE.location);
     expect(answerPortfolio('Quel est son téléphone ?').text).toContain(PROFILE.phone);
     expect(answerPortfolio('Où télécharger son CV ?').text).toContain('PDF');
+    expect(answerPortfolio('Où télécharger son CV ?').sources).toEqual(['about']);
   });
   it('uses portfolio contact details and does not invent missing facts', () => {
     expect(answerPortfolio('Comment le contacter ?').text).toContain(PROFILE.email);

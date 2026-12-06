@@ -1,9 +1,7 @@
 # Référencement et livraison HTTP
 
-- Le contenu des dossiers est chargé dans un chunk séparé à leur première ouverture. Réduire ou restaurer une fenêtre conserve son contenu et ses filtres.
-- Nginx compresse JS, CSS, SVG, JSON et XML avec gzip. Les bundles Angular avec empreinte sont mis en cache un an ; les visuels une heure. Le HTML est revalidé à chaque visite pour récupérer les nouveaux noms de bundles.
-- Un fichier statique absent renvoie 404 ; une URL de navigation Angular retombe sur `index.html`.
-- Le HTML contient les métadonnées de partage, une URL canonique et des données structurées `ProfilePage` / `Person`. L’image de partage `public/social-preview.png` mesure 1200 × 630 ; son original vectoriel est `public/social-preview.svg`.
-- Il n’y a pas de prérendu serveur : les robots qui exécutent JavaScript peuvent lire le contenu de l’application. Les métadonnées de partage sont disponibles immédiatement dans le HTML.
+Angular prérend l’accueil, les projets, le profil, le contact et les fiches du catalogue. Chaque page reçoit un titre, une description, une URL canonique et des métadonnées de partage. La page d’accueil contient les données structurées `ProfilePage` et `Person`. Le script de build utilise les routes prérendues pour écrire le sitemap et appliquer `SITE_URL` aux métadonnées.
 
-Les mesures et limites sont documentées dans [docs/performance.md](performance.md). Les sources des projets sont dans [docs/project-sources.md](project-sources.md).
+Nginx sert les documents statiques aux URL directes. La page d’erreur répond avec le statut HTTP 404 et reste exclue du sitemap. Une ressource manquante renvoie aussi HTTP 404. Les bundles et les polices avec empreinte sont mis en cache un an. Le HTML est revalidé à chaque visite.
+
+Consulter le [guide de développement](developpement.md) pour les vérifications HTTP et navigateur.

@@ -1,6 +1,6 @@
-# Comprendre le portfolio et ses fenêtres
+# Comprendre le portfolio v1 et ses fenêtres
 
-Cette version reste locale ; aucune publication n’a été effectuée.
+Ce guide décrit l’interface historique conservée dans le tag `v1.0.0`.
 
 ## Les fichiers à connaître
 

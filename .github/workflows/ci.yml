@@ -28,6 +28,8 @@ jobs:
         run: docker compose --env-file .env.example config --quiet
       - name: Build runtime image
         run: docker build -t portfolio:ci .
+      - name: Install Chromium for accessibility checks
+        run: npx playwright install --with-deps chromium
       - name: Check Nginx and HTTP responses
         run: |
           docker run --rm portfolio:ci nginx -t
@@ -38,6 +40,7 @@ jobs:
             sleep 1
           done
           node scripts/check-http.mjs http://127.0.0.1:8080
+          npm run test:browser -- http://127.0.0.1:8080
 
   deploy:
     name: Deploy production

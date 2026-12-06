@@ -1,0 +1,80 @@
+<section class="frame hero" aria-labelledby="home-title">
+  <div class="hero-layout">
+    <div class="hero-main">
+      <p class="kicker hero-role"><span class="dot" aria-hidden="true"></span>{{ profile.role }}</p>
+      <h1 id="home-title" class="display hero-title" tabindex="-1">
+        Bogne<br />Stanley<span aria-hidden="true">.</span>
+      </h1>
+      <div class="hero-copy">
+        <p class="lede">{{ profile.introduction }}</p>
+        <a routerLink="/projets" class="action"
+          >Voir les projets <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </div>
+
+    <div class="hero-image" aria-hidden="true">
+      <div #visual class="mesh-stage">
+        <img
+          #still
+          ngSrc="/visuals/mesh.webp"
+          width="1200"
+          height="810"
+          alt=""
+          priority
+          (load)="imageSettled()"
+          (error)="imageSettled()"
+        />
+      </div>
+      <span class="registration registration--top"></span>
+      <span class="registration registration--bottom"></span>
+    </div>
+    @if (waiting()) {
+      <p class="hero-loader" role="status">
+        <span class="dot" aria-hidden="true"></span> Chargement du visuel
+      </p>
+    }
+  </div>
+  <div class="hero-base">
+    <span>{{ profile.location }}</span>
+    <a [routerLink]="[]" fragment="selection" class="text-link"
+      >Défiler <span aria-hidden="true">↓</span></a
+    >
+  </div>
+</section>
+
+<section class="frame selection" id="selection" tabindex="-1" aria-labelledby="selection-title">
+  <div class="selection-heading" data-reveal>
+    <h2 class="section-title" id="selection-title">
+      Projets choisis<span aria-hidden="true">.</span>
+    </h2>
+    <a routerLink="/projets" class="text-link"
+      >Tous les projets <span aria-hidden="true">↗</span></a
+    >
+  </div>
+  <div class="selection-grid">
+    @for (project of selected; track project.id) {
+      <article data-reveal>
+        <a class="selection-link" [routerLink]="['/projets', project.id]">
+          <app-project-media [project]="project" [decorative]="true" />
+          <div class="selection-label">
+            <div>
+              <p>{{ categories[project.category] }}</p>
+              <h3>{{ project.title }}</h3>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="frame home-contact" aria-labelledby="home-contact-title">
+  <div data-reveal>
+    <h2 class="section-title" id="home-contact-title">
+      Un projet en tête<span aria-hidden="true"> ?</span>
+    </h2>
+    <a routerLink="/contact" class="text-link">Me contacter <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

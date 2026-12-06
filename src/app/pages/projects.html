@@ -1,0 +1,61 @@
+<header class="frame projects-intro">
+  <div class="projects-intro__title">
+    <h1 class="display" tabindex="-1">Projets<span aria-hidden="true">.</span></h1>
+    <a [routerLink]="[]" fragment="index" class="text-link"
+      >Aller à l’index <span aria-hidden="true">↓</span></a
+    >
+  </div>
+  <p class="lede">Applications web et mobiles, services backend et outils pour les développeurs.</p>
+</header>
+
+<section class="frame chapters" aria-label="Projets choisis">
+  @for (project of featured; track project.id) {
+    <article class="chapter" [attr.aria-labelledby]="'chapter-' + project.id">
+      <app-project-media class="chapter-media" [project]="project" />
+      <div class="chapter-copy">
+        <p class="kicker">
+          <span class="dot" aria-hidden="true"></span>{{ categories[project.category] }}
+        </p>
+        <h2 class="section-title" [id]="'chapter-' + project.id">{{ project.title }}</h2>
+        <p class="chapter-summary">{{ project.description }}</p>
+        <a
+          class="text-link chapter-link"
+          [routerLink]="['/projets', project.id]"
+          [attr.aria-label]="'Voir la fiche de ' + project.title"
+          >Voir la fiche <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </article>
+  }
+</section>
+
+<section class="frame project-index" id="index" tabindex="-1" aria-labelledby="index-title">
+  <div class="index-heading">
+    <h2 class="section-title" id="index-title">
+      Tous les projets<span aria-hidden="true">.</span>
+    </h2>
+    <div class="index-filter">
+      <label for="project-category">Catégorie</label>
+      <select #category id="project-category" (change)="filter(category.value)">
+        <option value="all" [selected]="activeFilter() === 'all'">Toutes les catégories</option>
+        @for (entry of filters; track entry[0]) {
+          <option [value]="entry[0]" [selected]="activeFilter() === entry[0]">
+            {{ entry[1] }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+  <p class="screen-reader-only" role="status">{{ filtered().length }} projets affichés</p>
+  <ul class="index-list">
+    @for (project of filtered(); track project.id) {
+      <li>
+        <a [routerLink]="['/projets', project.id]" [id]="'index-' + project.id">
+          <span class="index-name">{{ project.title }}</span>
+          <span class="index-category">{{ categories[project.category] }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

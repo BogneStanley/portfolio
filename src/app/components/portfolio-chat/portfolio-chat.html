@@ -1,21 +1,9 @@
-<header class="chat-heading">
-  <div class="chat-heading__identity">
-    <div>
-      <h3>Stanley</h3>
-      <p>Guide du portfolio · local</p>
-    </div>
-  </div>
-  <button
-    class="reset-chat"
-    type="button"
-    (click)="reset()"
-    [disabled]="!chat.messages().length"
-    aria-label="Effacer la conversation"
-    title="Nouvelle conversation"
-  >
-    <app-icon name="restart" />
-  </button>
-</header>
+<div class="chat-intro">
+  <p>Pose une question sur mes projets, mon parcours ou mes compétences.</p>
+  @if (chat.messages().length) {
+    <button class="reset" type="button" (click)="reset()">Effacer la conversation</button>
+  }
+</div>
 
 <div
   #conversation
@@ -23,50 +11,38 @@
   tabindex="0"
   role="log"
   aria-label="Conversation sur le portfolio"
-  aria-live="polite"
-  aria-relevant="additions"
-  aria-atomic="false"
 >
   @if (!chat.messages().length) {
-    <section class="chat-welcome" aria-label="Commencer une conversation">
-      <span class="welcome-icon" aria-hidden="true"><app-icon name="chat" /></span>
-      <div class="suggestions" aria-label="Questions suggérées">
-        @for (question of suggestions; track question) {
-          <button type="button" (click)="ask(question)">
-            {{ question }}
-          </button>
-        }
-      </div>
-    </section>
+    <div class="suggestions">
+      @for (question of suggestions; track question) {
+        <button type="button" (click)="ask(question)">
+          {{ question }} <span aria-hidden="true">↗</span>
+        </button>
+      }
+    </div>
   }
   @for (message of chat.messages(); track message.id) {
-    <article
-      class="message"
-      [class.message--user]="message.role === 'user'"
-      animate.enter="message-enter"
-      [attr.aria-label]="message.role === 'user' ? 'Votre question' : 'Réponse de l’assistant'"
-    >
-      <span class="message__author">{{
-        message.role === 'user' ? 'Vous' : 'Guide de Stanley'
-      }}</span>
-      <p>{{ message.text }}</p>
-      @if (message.sources.includes('contact')) {
-        <app-social-links />
-      }
+    <article class="message" [class.message--user]="message.role === 'user'">
+      <p class="author">{{ message.role === 'user' ? 'Vous' : 'Assistant' }}</p>
+      <p class="body">{{ message.text }}</p>
       @if (message.sources.length) {
-        <div
-          class="message__sources"
-          role="group"
-          aria-label="Rubriques utilisées pour cette réponse"
-        >
+        <div class="sources">
+          @for (id of message.projectIds; track id) {
+            @if (getProject(id); as project) {
+              <a [routerLink]="['/projets', id]" (click)="sourceFollowed.emit()"
+                >{{ project.title }} <span aria-hidden="true">↗</span></a
+              >
+            }
+          }
           @for (source of message.sources; track source) {
-            <button
-              type="button"
-              (click)="openSource(source)"
-              [attr.aria-label]="'Ouvrir ' + sourceLabels[source] + ' depuis la réponse'"
-            >
-              {{ sourceLabels[source] }}<span aria-hidden="true">↗</span>
-            </button>
+            @if (source !== 'projects' || !message.projectIds?.length) {
+              <a
+                [routerLink]="sources[source].path"
+                [fragment]="sources[source].fragment"
+                (click)="sourceFollowed.emit()"
+                >{{ sources[source].label }} <span aria-hidden="true">↗</span></a
+              >
+            }
           }
         </div>
       }
@@ -75,26 +51,18 @@
 </div>
 
 <form class="composer" (submit)="send($event)">
-  <label class="sr-only" for="portfolio-question">Votre question sur {{ profile.name }}</label>
-  <div class="composer__field">
+  <label for="portfolio-question">Votre question</label>
+  <div>
     <input
       #questionInput
       id="portfolio-question"
-      type="text"
       [formField]="questionForm.question"
-      [placeholder]="focused() ? 'Posez votre question…' : placeholderQuestion()"
-      (focus)="focused.set(true)"
-      (blur)="focused.set(false)"
+      type="text"
       autocomplete="off"
-      aria-describedby="chat-note"
+      placeholder="Que veux-tu savoir ?"
     />
-    <button
-      type="submit"
-      [disabled]="!draft().question.trim() || questionForm().invalid()"
-      aria-label="Envoyer la question"
-    >
-      <app-icon name="send" />
+    <button type="submit" [disabled]="!draft().question.trim() || questionForm().invalid()">
+      Envoyer
     </button>
   </div>
-  <p id="chat-note">Assistant local · réponses issues du portfolio</p>
 </form>
