@@ -14,10 +14,9 @@ assert.equal(page.status, 200);
 assert.equal(page.headers.get('cache-control'), 'no-cache');
 assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 const html = await page.text();
-assert.ok(
-  /<h1[^>]*>\s*Bogne/.test(html),
-  'The home heading must be present in the prerendered HTML',
-);
+const heroHeading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+assert.ok(heroHeading, 'The home heading must be present in the prerendered HTML');
+assert.match(heroHeading.replace(/<[^>]*>/g, ' ').trim(), /^Bogne\s+Stanley$/);
 assert.match(html, /property="og:image"/);
 const main = html.match(/src="([^"]*main-[^"]+\.js)"/)?.[1];
 assert.ok(main, 'The HTML must link to the hashed main bundle');

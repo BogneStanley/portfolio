@@ -1,0 +1,145 @@
+.hero {
+  --paper: var(--home-ink);
+  --text: var(--home-light);
+  --muted: #ccc0b4;
+  --accent: var(--scene-orange);
+  --hero-inset: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter)));
+  --hero-tail: 0.65rem;
+  isolation: isolate;
+  inline-size: 100%;
+  padding-inline: var(--hero-inset);
+  padding-block-end: var(--hero-tail);
+  background: var(--paper);
+  color: var(--text);
+  text-align: start;
+}
+
+.home-story[data-staged] .hero {
+  --hero-tail: calc(var(--header-space) + 0.65rem);
+}
+
+.hero-content {
+  z-index: 1;
+  display: grid;
+  grid-row: 1;
+  justify-items: start;
+  justify-self: start;
+  gap: clamp(0.95rem, 2.6svh, 1.65rem);
+  inline-size: min(57%, 49rem);
+  min-inline-size: 0;
+}
+
+.hero-title {
+  font-size: clamp(4.25rem, 10.15vw, 10.75rem);
+  font-weight: 560;
+  letter-spacing: -0.066em;
+  line-height: 0.88;
+}
+
+.hero-given,
+.hero-surname {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-surname {
+  padding-inline-end: 0.15em;
+}
+
+.hero-surname [data-hero-title] {
+  display: inline-block;
+}
+
+.hero-content .lede {
+  max-inline-size: 31ch;
+  font-weight: 420;
+}
+
+.hero .action {
+  gap: 1.9rem;
+  border-color: var(--scene-orange);
+  background: var(--scene-orange);
+  color: var(--home-ink);
+}
+
+.hero .action:hover {
+  border-color: #ff8b52;
+  background: #ff8b52;
+}
+
+.hero .scene-cue {
+  z-index: 1;
+  grid-row: 2;
+  justify-self: start;
+  padding-inline: 0;
+  color: var(--muted);
+}
+
+.hero .scene-cue [aria-hidden='true'] {
+  color: var(--scene-orange);
+}
+
+.hero-art {
+  position: absolute;
+  inset: clamp(0.65rem, 3.6svh, 2.7rem) var(--hero-inset) calc(var(--hero-tail) + 3.2rem) 43%;
+  overflow: clip;
+  margin: 0;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.hero-art::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--paper), transparent 28%, transparent 93%, var(--paper)),
+    linear-gradient(0deg, var(--paper), transparent 19%, transparent 90%, var(--paper));
+  content: '';
+}
+
+.hero-image {
+  object-fit: cover;
+  object-position: 52% 52%;
+  transform-origin: 57% 50%;
+}
+
+@media (max-width: 43rem) {
+  .hero {
+    padding-block-start: 0;
+  }
+
+  .hero-content {
+    align-self: end;
+    inline-size: 100%;
+  }
+
+  .hero-title {
+    font-size: clamp(3.65rem, 14.1vw, 6.75rem);
+  }
+
+  .hero-content .lede {
+    font-size: clamp(0.95rem, 3.95vw, 1.1rem);
+    text-shadow: 0 1px 0.8rem var(--paper);
+  }
+
+  .hero-art {
+    inset: 0 0 auto;
+    block-size: min(58svh, 33rem);
+  }
+
+  .hero-art::after {
+    background:
+      linear-gradient(0deg, var(--paper), transparent 42%, transparent 94%, var(--paper)),
+      linear-gradient(90deg, var(--paper), transparent 15%, transparent 89%, var(--paper));
+  }
+}
+
+@media (max-height: 39rem) {
+  .hero-content {
+    gap: 0.75rem;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, min(10vw, 14svh), 7rem);
+  }
+}

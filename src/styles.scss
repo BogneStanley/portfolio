@@ -196,3 +196,31 @@ figure {
 main:has(app-home) + .site-footer {
   display: none;
 }
+
+html:has(main app-home) {
+  scrollbar-color: #a19385 #131211;
+}
+
+html:has(app-home :is(.selection, .home-footer)[data-current]) {
+  scrollbar-color: #51402f #ff681f;
+}
+
+html:has(app-home .home-contact[data-current]) {
+  scrollbar-color: #64564c #f4eee6;
+}
+
+app-root:has(> main app-home) > .site-header {
+  --paper: #131211;
+  --text: #f7f0e7;
+  --muted: #ccc0b4;
+  --line: #f7f0e732;
+  --accent: #ff681f;
+  inline-size: 100%;
+  background: var(--paper);
+  color: var(--text);
+}
+
+app-root:has(> main app-home) > .site-header .header-inner {
+  max-inline-size: calc(var(--frame) - 2 * var(--gutter));
+  margin-inline: auto;
+}

@@ -2,6 +2,9 @@
   display: block;
   --header-space: 5rem;
   --panel-height: calc(100svh - var(--header-space));
+  --home-ink: #131211;
+  --home-light: #f7f0e7;
+  --contact-paper: #f4eee6;
   --scene-orange: #ff681f;
   --story-length: 720svh;
 }
@@ -30,7 +33,7 @@
   block-size: 100svh;
   isolation: isolate;
   overflow: clip;
-  background: var(--paper);
+  background: var(--home-ink);
 }
 
 .home-story[data-staged] .home-panel {
@@ -41,10 +44,6 @@
 
 .home-story[data-staged] .home-panel[data-current] {
   pointer-events: auto;
-}
-
-.home-story[data-staged] .hero {
-  padding-block-end: calc(var(--header-space) + 0.65rem);
 }
 
 .scene-wipe {
@@ -62,7 +61,7 @@
 }
 
 .scene-wipe--projects {
-  background: var(--paper);
+  background: var(--contact-paper);
 }
 
 .scene-square {
@@ -75,7 +74,7 @@
 }
 
 .scene-square--white {
-  background: var(--paper);
+  background: var(--contact-paper);
 }
 
 .scene-square--contact {
@@ -83,28 +82,11 @@
   margin-inline-start: 0;
 }
 
-.hero-content,
 .contact-content,
 .footer-content {
   display: grid;
   justify-items: center;
   gap: clamp(1rem, 2vw, 1.7rem);
-}
-
-.hero-title {
-  padding-inline: 0.08em;
-  font-size: clamp(2.8rem, 8.1vw, 7.75rem);
-  letter-spacing: -0.075em;
-  text-wrap: balance;
-}
-
-.hero-surname {
-  white-space: nowrap;
-}
-
-.hero-content .lede {
-  max-inline-size: 38ch;
-  text-wrap: balance;
 }
 
 .scene-cue {
@@ -124,12 +106,47 @@
 }
 
 .home-contact {
+  --paper: var(--contact-paper);
+  isolation: isolate;
+  overflow: clip;
   inline-size: 100%;
   background: var(--paper);
+  text-align: start;
+}
+
+.contact-mark {
+  position: absolute;
+  inset-block-start: 9%;
+  inset-inline-end: -0.06em;
+  color: var(--scene-orange);
+  font-size: min(61vw, 107svh);
+  font-weight: 550;
+  line-height: 0.88;
+  pointer-events: none;
+  user-select: none;
+}
+
+.contact-content {
+  z-index: 1;
+  justify-items: start;
+  justify-self: start;
+  inline-size: min(65%, 52rem);
+  padding-block: clamp(1.8rem, 6svh, 4.5rem);
+  border-block-start: 1px solid #13121140;
 }
 
 .contact-content h2 {
+  max-inline-size: 9.5ch;
+  font-size: clamp(3rem, 8.2vw, 8.15rem);
+  letter-spacing: -0.066em;
+  line-height: 0.92;
   text-wrap: balance;
+}
+
+.home-contact > .scene-cue {
+  z-index: 1;
+  justify-self: start;
+  padding-inline: 0;
 }
 
 .home-footer {
@@ -140,33 +157,47 @@
 }
 
 .footer-content {
-  inline-size: min(100%, 48rem);
-  padding-block: clamp(1.6rem, 6vw, 4rem);
-  border-block: 1px solid #14141460;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.5fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  justify-items: start;
+  align-items: start;
+  inline-size: min(100%, 81rem);
+  padding-block: clamp(2rem, 8vw, 6rem);
+  border-block: 1px solid #13121166;
+  text-align: start;
 }
 
 .footer-content h2 {
+  font-size: clamp(3rem, 7.6vw, 8rem);
+  line-height: 0.9;
   text-wrap: balance;
 }
 
 .footer-content address {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.45rem 1.4rem;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  justify-items: start;
+  min-inline-size: 0;
+  padding-inline-start: clamp(1.2rem, 3.4vw, 3.2rem);
+  border-inline-start: 1px solid #13121166;
   font-style: normal;
 }
 
 .footer-content address a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  align-content: center;
   min-block-size: 2.75rem;
   overflow-wrap: anywhere;
 }
 
+.footer-content address a span[aria-hidden='true'] {
+  padding-inline-start: 0.35em;
+}
+
 .motion-option {
   min-block-size: 2.75rem;
+  padding-inline: 0;
   background: none;
   border: 0;
   text-decoration: underline;
@@ -177,13 +208,29 @@
     --header-space: 6rem;
   }
 
-  .hero-title {
-    font-size: clamp(2.55rem, 12vw, 5.3rem);
+  .contact-content {
+    inline-size: 100%;
+  }
+
+  .contact-mark {
+    inset-block: auto -0.12em;
+    inset-inline-end: -0.12em;
+    color: #ff681f4d;
+    font-size: min(112vw, 70svh);
+  }
+
+  .footer-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer-content address {
+    grid-area: auto;
+    padding-inline-start: 0;
+    border: 0;
   }
 }
 
 @media (max-height: 39rem) {
-  .hero-content,
   .contact-content,
   .footer-content {
     gap: 0.7rem;
