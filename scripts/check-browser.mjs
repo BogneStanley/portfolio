@@ -59,11 +59,16 @@ async function checkStory(page, label) {
   await scrollStory(page, 0.25);
   await page.waitForFunction(() => {
     const opacity = (id) => Number(getComputedStyle(document.getElementById(id)).opacity);
-    return opacity('presentation') > 0 && opacity('presentation') < 1 && opacity('selection') > 0;
+    return (
+      opacity('presentation') > 0 &&
+      opacity('selection') > 0 &&
+      Number(document.querySelector('feDisplacementMap').getAttribute('scale')) > 0 &&
+      Number(getComputedStyle(document.getElementById('selection-title')).opacity) > 0
+    );
   });
   const transitionTop = (await stage.boundingBox()).y;
   await page.waitForFunction(
-    () => getComputedStyle(document.getElementById('selection')).opacity === '1',
+    () => getComputedStyle(document.querySelector('#selection .scene-cue')).opacity === '1',
   );
   assert.equal(await active.getAttribute('id'), 'selection');
   assert.ok(Math.abs((await stage.boundingBox()).y - transitionTop) < 2, 'The stage stays fixed');

@@ -1,4 +1,31 @@
 <div class="home-story">
+  <svg class="scene-filter" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter
+        id="home-text-dissolve"
+        x="-20%"
+        y="-35%"
+        width="140%"
+        height="170%"
+        color-interpolation-filters="sRGB"
+      >
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.018 0.095"
+          numOctaves="2"
+          seed="8"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="0"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
   <div class="home-stage">
     <section
       class="home-panel frame hero"
@@ -31,12 +58,12 @@
       aria-labelledby="selection-title"
     >
       <div class="selection-content">
-        <h2 class="section-title" id="selection-title">
+        <h2 class="section-title" id="selection-title" data-enter>
           Projets choisis<span class="accent" aria-hidden="true">.</span>
         </h2>
         <div class="selection-grid">
           @for (project of selected; track project.id) {
-            <article>
+            <article data-enter>
               <a class="selection-link" [routerLink]="['/projets', project.id]">
                 <app-project-media [project]="project" [decorative]="true" />
                 <div class="selection-label">
@@ -50,11 +77,11 @@
             </article>
           }
         </div>
-        <a routerLink="/projets" class="text-link selection-all"
+        <a routerLink="/projets" class="text-link selection-all" data-enter
           >Tous les projets <span aria-hidden="true">↗</span></a
         >
       </div>
-      <a [routerLink]="[]" fragment="contact-accueil" class="scene-cue">
+      <a [routerLink]="[]" fragment="contact-accueil" class="scene-cue" data-enter>
         Continuer <span aria-hidden="true">↓</span>
       </a>
     </section>
@@ -67,8 +94,10 @@
       aria-labelledby="home-contact-title"
     >
       <div class="contact-content">
-        <h2 class="section-title" id="home-contact-title">Un projet en tête&nbsp;?</h2>
-        <a routerLink="/contact" class="action">Me contacter <span aria-hidden="true">↗</span></a>
+        <h2 class="section-title" id="home-contact-title" data-enter>Un projet en tête&nbsp;?</h2>
+        <a routerLink="/contact" class="action" data-enter
+          >Me contacter <span aria-hidden="true">↗</span></a
+        >
       </div>
     </section>
   </div>
