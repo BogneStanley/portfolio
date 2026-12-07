@@ -1,12 +1,13 @@
 <main
   class="desktop"
+  [hidden]="pageOpen()"
   [class.desktop--immersive]="immersive()"
   [class.desktop--mobile-folder]="manager.mobile() && activeWindow()"
   (pointerdown)="dismissMenu($event)"
 >
   <h1 class="sr-only">Portfolio de {{ profile.name }}</h1>
   <header class="menu-bar">
-    <a class="identity" href="#"
+    <a class="identity" routerLink="/"
       ><app-brand-mark class="brand-mark" /><strong>{{ profile.name }}</strong></a
     >
     <div class="menu-bar__right">
@@ -120,6 +121,7 @@
     @for (app of applications; track app.id) {
       @if (windows()[app.id].status !== 'closed') {
         <app-desktop-window
+          [attr.data-window]="app.id"
           [windowId]="app.id"
           [title]="app.label"
           [subtitle]="app.file"
@@ -130,7 +132,7 @@
           (reduced)="setStatus(app.id, 'minimized')"
         >
           @defer (on immediate) {
-            <app-window-content [section]="app.id" (contactRequested)="open('contact')" />
+            <app-window-content [section]="app.id" (applicationRequested)="open($event)" />
           } @loading (after 150ms) {
             <p class="window-loading" role="status">Ouverture du dossier…</p>
           } @error {
@@ -169,3 +171,4 @@
     }
   </nav>
 </main>
+<router-outlet />

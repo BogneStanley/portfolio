@@ -7,8 +7,11 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { PhoneHome } from './components/phone-home/phone-home';
 import { TechOrbit } from './components/tech-orbit/tech-orbit';
 import { SocialLinks } from './components/social-links/social-links';
@@ -17,7 +20,7 @@ import { gsap } from 'gsap';
 import { DesktopWindow } from './components/desktop-window/desktop-window';
 import { AppIcon, IconName } from './components/app-icon/app-icon';
 import { WindowContent } from './components/window-content/window-content';
-import { APPLICATIONS, PROFILE, WindowId, WindowStatus } from './data/portfolio';
+import { APPLICATIONS, PROFILE, WINDOW_PATHS, WindowId, WindowStatus } from './data/portfolio';
 import { WindowManager } from './windows/window-manager';
 import { WindowOverlays } from './components/window-overlays/window-overlays';
 import { PreferencesStore, Theme } from './settings/preferences';
@@ -33,6 +36,8 @@ import { PreferencesStore, Theme } from './settings/preferences';
     WindowOverlays,
     BrandMark,
     SocialLinks,
+    RouterLink,
+    RouterOutlet,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss', './app-shortcuts.scss', './app-dock.scss', './app-interactions.scss'],
@@ -74,14 +79,41 @@ export class App {
   protected readonly fullscreenActive = signal(false);
   protected readonly enteringImmersive = signal(false);
   protected readonly immersiveNotice = signal('');
+  protected readonly pageOpen = signal(false);
   private focusFrame?: number;
   private introduction?: gsap.core.Timeline;
   private immersionContext?: gsap.Context;
   private immersionTimeline?: gsap.core.Timeline;
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly foregroundNavigation = {};
 
   constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (
+        event instanceof NavigationEnd &&
+        this.router.currentNavigation()?.extras.info !== this.foregroundNavigation
+      ) {
+        this.applyRoute();
+      }
+    });
+    effect(() => {
+      const foreground = this.foregroundWindow();
+      if (
+        !this.router.lastSuccessfulNavigation() ||
+        this.router.currentNavigation() ||
+        this.pageOpen()
+      ) {
+        return;
+      }
+      // Le premier plan peut changer pendant la navigation qui met l’adresse à jour.
+      if (foreground !== this.routedWindow()) {
+        const path = foreground ? `/${WINDOW_PATHS[foreground]}` : '/';
+        void this.router.navigateByUrl(path, { replaceUrl: true, info: this.foregroundNavigation });
+      }
+    });
     effect(() => {
       if (this.settings.reducedMotion())
         untracked(() => {
@@ -244,7 +276,9 @@ export class App {
       this.manager.menu.set(null);
   }
   protected open(id: WindowId): void {
-    this.manager.open(id);
+    const path = `/${WINDOW_PATHS[id]}`;
+    if (this.router.url === path && !this.router.currentNavigation()) this.manager.open(id);
+    else void this.router.navigateByUrl(path);
   }
   protected setStatus(id: WindowId, status: WindowStatus): void {
     this.manager.setStatus(id, status);
@@ -260,6 +294,40 @@ export class App {
   }
   protected bringToFront(id: WindowId): void {
     this.manager.activate(id);
+  }
+  private routedWindow(): WindowId | null {
+    const id: unknown = this.router.routerState.snapshot.root.firstChild?.data['windowId'];
+    return this.applications.find((app) => app.id === id)?.id ?? null;
+  }
+  private applyRoute(): void {
+    const previousPage = this.pageOpen();
+    const pageOpen = !!this.router.routerState.snapshot.root.firstChild?.component;
+    if (pageOpen && this.immersive()) void this.exitImmersive();
+    this.pageOpen.set(pageOpen);
+    if (pageOpen) return;
+
+    const previousWindow = this.foregroundWindow();
+    const id = this.routedWindow();
+    if (id) {
+      if (previousWindow !== id) {
+        if (this.windows()[id].status === 'open') this.manager.activate(id);
+        else this.manager.open(id);
+      }
+      if (previousPage || previousWindow !== id) {
+        const window = `app-desktop-window[data-window="${id}"]`;
+        this.focusAfterRender(`${window} ${this.manager.mobile() ? '.window__close' : 'h2'}`);
+      }
+    } else if (previousWindow || previousPage) {
+      for (const app of this.applications) {
+        if (this.windows()[app.id].status === 'open') this.manager.setStatus(app.id, 'minimized');
+      }
+      this.focusAfterRender(`.desktop-icon[data-window-id="${previousWindow ?? 'projects'}"]`);
+    }
+  }
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    });
   }
   private formatTime(): string {
     return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(

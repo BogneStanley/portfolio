@@ -1,11 +1,13 @@
 <article class="project-card" animate.enter="card-enter">
+  @let photo = project().screenshot ? undefined : project().gallery?.[0];
   <div
     class="project-card__preview"
     [class.project-card__preview--web]="project().screenshot?.kind === 'web'"
+    [class.project-card__preview--photo]="photo"
   >
     <img
-      [ngSrc]="project().image"
-      [alt]="'Illustration du projet ' + project().title"
+      [ngSrc]="photo?.src ?? project().image"
+      [alt]="photo?.alt ?? 'Illustration du projet ' + project().title"
       fill
       sizes="(max-width: 600px) 100vw, 50vw"
     />
@@ -23,7 +25,7 @@
   <div class="project-card__body">
     <div class="project-card__title">
       <h4>{{ project().title }}</h4>
-      <span class="project-type">{{ categories[project().category] }}</span>
+      <span class="project-type">{{ categoryLabels() }}</span>
     </div>
     <p>{{ project().description }}</p>
     <ul class="tags" aria-label="Domaines et fonctionnalités">
@@ -38,9 +40,15 @@
         }
       </ul>
     }
-    @if (project().links?.length) {
-      <div class="project-card__links" aria-label="Découvrir le projet">
-        @for (link of project().links; track link.url) {
+    <div class="project-card__links">
+      <a
+        [routerLink]="[projectsPath, project().id]"
+        [attr.aria-label]="'Voir le détail de ' + project().title"
+      >
+        Voir le détail <app-icon name="arrow" />
+      </a>
+      @if (project().links; as links) {
+        @for (link of links; track link.url) {
           <a
             [href]="link.url"
             target="_blank"
@@ -50,7 +58,7 @@
             {{ link.label }}<app-icon name="arrow" />
           </a>
         }
-      </div>
-    }
+      }
+    </div>
   </div>
 </article>

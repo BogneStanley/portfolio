@@ -1,0 +1,101 @@
+<main class="project-detail" aria-labelledby="project-title">
+  <nav class="project-detail__nav" aria-label="Navigation du projet">
+    <a routerLink="/">Accueil</a>
+    <a [routerLink]="projectsPath">Tous les projets</a>
+  </nav>
+
+  @if (project(); as item) {
+    <article class="project-detail__layout">
+      <header class="project-detail__heading">
+        <h1 #heading id="project-title" tabindex="-1">{{ item.title }}</h1>
+        @if (item.links?.length) {
+          <ul class="project-detail__links" aria-label="Liens du projet" role="list">
+            @for (link of item.links; track link.url) {
+              <li>
+                <a
+                  [href]="link.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="link.label + ' (nouvel onglet)'"
+                >
+                  {{ link.label }} <app-icon name="arrow" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </header>
+
+      @if (selectedVisual(); as selected) {
+        <div class="project-detail__gallery">
+          <div class="project-detail__visual">
+            <img
+              [ngSrc]="selected.src"
+              [alt]="selected.alt"
+              sizes="(max-width: 760px) 92vw, 45vw"
+              fill
+              priority
+            />
+          </div>
+          @if (visuals().length > 1) {
+            <div class="project-detail__thumbnails" role="group" aria-label="Visuels du projet">
+              @for (visual of visuals(); track visual.src) {
+                <button
+                  class="project-detail__thumbnail"
+                  type="button"
+                  [attr.aria-label]="visual.label"
+                  [attr.aria-pressed]="selected.src === visual.src"
+                  (click)="selectedVisual.set(visual)"
+                >
+                  <img [ngSrc]="visual.src" alt="" fill />
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div class="project-detail__info">
+        <section aria-labelledby="project-description">
+          <h2 id="project-description">Description</h2>
+          <p>{{ item.details?.description ?? item.description }}</p>
+        </section>
+        @if (item.details?.contribution; as contribution) {
+          <section aria-labelledby="project-contribution">
+            <h2 id="project-contribution">Contribution personnelle</h2>
+            <p>{{ contribution }}</p>
+          </section>
+        }
+        @if (item.details?.architecture; as architecture) {
+          <section aria-labelledby="project-architecture">
+            <h2 id="project-architecture">Architecture mise en place</h2>
+            <p>{{ architecture }}</p>
+          </section>
+        }
+        @if (item.topics.length) {
+          <section aria-labelledby="project-topics">
+            <h2 id="project-topics">Domaines et fonctionnalités</h2>
+            <ul class="project-detail__tags" role="list">
+              @for (topic of item.topics; track topic) {
+                <li>{{ topic }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (item.technologies.length) {
+          <section aria-labelledby="project-technologies">
+            <h2 id="project-technologies">Technologies</h2>
+            <ul class="project-detail__tags" role="list">
+              @for (technology of item.technologies; track technology) {
+                <li>{{ technology }}</li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </article>
+  } @else {
+    <h1 #heading id="project-title" tabindex="-1">Projet introuvable</h1>
+    <p class="project-detail__description">Ce lien ne correspond à aucun projet du portfolio.</p>
+  }
+</main>
