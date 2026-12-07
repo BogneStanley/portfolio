@@ -75,6 +75,10 @@ export class App {
   protected readonly activeWindow = computed(() =>
     Object.values(this.windows()).some((item) => item.status === 'open'),
   );
+  protected readonly windowMaximized = computed(() => {
+    const id = this.foregroundWindow();
+    return id !== null && this.windows()[id].presentation === 'maximized';
+  });
   protected readonly immersive = signal(false);
   protected readonly fullscreenActive = signal(false);
   protected readonly enteringImmersive = signal(false);
@@ -154,17 +158,21 @@ export class App {
         const barBottom = bar ? bar.offsetTop + bar.offsetHeight : 46;
         const dockTop = dock ? dock.offsetTop : innerHeight - 90;
         if (!mobile && dockTop - barBottom <= 24) return;
+        const maximizedArea = mobile
+          ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
+          : {
+              x: 12,
+              y: barBottom + 12,
+              width: Math.max(1, innerWidth - 24),
+              height: Math.max(1, innerHeight - barBottom - 24),
+            };
         this.manager.setWorkspace(
           mobile
-            ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
-            : {
-                x: 12,
-                y: barBottom + 12,
-                width: Math.max(1, innerWidth - 24),
-                height: Math.max(1, dockTop - 12 - barBottom - 12),
-              },
+            ? maximizedArea
+            : { ...maximizedArea, height: Math.max(1, dockTop - maximizedArea.y - 12) },
           !mobile && matchMedia('(pointer: fine)').matches,
           mobile,
+          maximizedArea,
         );
       };
       const schedule = () => {

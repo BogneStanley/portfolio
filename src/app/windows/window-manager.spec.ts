@@ -45,9 +45,12 @@ describe('WindowManager', () => {
     expect(manager.windows().projects.rect).toEqual(original);
   });
   it('maximizes and restores the exact free rectangle', () => {
+    const maximizedArea = { ...area, height: area.height + 80 };
+    manager.setWorkspace(area, true, false, maximizedArea);
     const free = manager.windows().projects.rect;
     manager.toggleMaximize('projects');
-    expect(manager.windows().projects.rect).toEqual(area);
+    expect(manager.windows().projects.rect).toEqual(maximizedArea);
+    expect(manager.area()).toEqual(area);
     manager.toggleMaximize('projects');
     expect(manager.windows().projects.rect).toEqual(free);
   });

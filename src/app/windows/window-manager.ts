@@ -116,6 +116,7 @@ export class WindowManager {
   });
   private highestLayer = APPLICATIONS.length;
   private desktopArea = this.area();
+  private maximizedArea = this.area();
   private gesture: Gesture | null = null;
   private separatorGesture: SeparatorGesture | null = null;
   private target: SnapTarget | 'maximized' | null = null;
@@ -206,10 +207,16 @@ export class WindowManager {
       if (occupant === id) delete occupants[zone];
     this.group.set({ ...group, occupants });
   }
-  setWorkspace(area: WindowRect, desktop: boolean, mobile = !desktop && area.width <= 600): void {
+  setWorkspace(
+    area: WindowRect,
+    desktop: boolean,
+    mobile = !desktop && area.width <= 600,
+    maximizedArea = area,
+  ): void {
     if (this.interacting()) this.cancel();
     this.transitionId.set(null);
     this.area.set(area);
+    this.maximizedArea = maximizedArea;
     if (!mobile) this.desktopArea = area;
     this.desktop.set(desktop);
     this.mobile.set(mobile);
@@ -246,7 +253,7 @@ export class WindowManager {
       this.patch(app.id, {
         rect:
           state.presentation === 'maximized'
-            ? area
+            ? maximizedArea
             : zone && group
               ? zoneRect(area, group.layout, zone)
               : clampRect(state.rect, area),
@@ -271,7 +278,7 @@ export class WindowManager {
       this.patch(id, {
         presentation: 'maximized',
         freeRect: state.presentation === 'free' ? state.rect : state.freeRect,
-        rect: this.area(),
+        rect: this.maximizedArea,
         placement: null,
       });
   }
@@ -382,7 +389,7 @@ export class WindowManager {
     this.patch(gesture.id, { rect });
     if (gesture.kind === 'move') {
       this.target = snapTarget(x, y, this.area());
-      if (this.target === 'maximized') this.preview.set(this.area());
+      if (this.target === 'maximized') this.preview.set(this.maximizedArea);
       else if (this.target) {
         const layout = SNAP_LAYOUTS.find((l) => l.id === (this.target as SnapTarget).layoutId)!;
         this.preview.set(

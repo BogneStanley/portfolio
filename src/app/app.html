@@ -146,11 +146,11 @@
     <app-window-overlays />
   </div>
 
-  <footer class="desktop-footer">
+  <footer class="desktop-footer" [attr.inert]="windowMaximized() ? '' : null">
     <a class="desktop-footer__email" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
     <app-social-links [compact]="true" />
   </footer>
-  <nav class="dock" aria-label="Dock des applications">
+  <nav class="dock" [class.dock--hidden]="windowMaximized()" aria-label="Dock des applications">
     @for (app of dockApplications(); track app.id) {
       <button
         class="dock__item"

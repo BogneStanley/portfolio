@@ -135,6 +135,26 @@ describe('Portfolio desktop', () => {
     expect(dockIds()).toEqual(['dock-chat', 'dock-settings']);
   });
 
+  it('hides the dock for a maximized foreground window and shows it again on restore', () => {
+    const fixture = TestBed.createComponent(App);
+    const manager = TestBed.inject(WindowManager);
+    fixture.detectChanges();
+    manager.setWorkspace({ x: 12, y: 58, width: 1256, height: 640 }, true);
+    manager.open('projects');
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const dock = root.querySelector('.dock')!;
+    const maximize = root.querySelector<HTMLButtonElement>('.window__maximize')!;
+    maximize.click();
+    fixture.detectChanges();
+    expect(dock.classList.contains('dock--hidden')).toBe(true);
+
+    maximize.click();
+    fixture.detectChanges();
+    expect(dock.classList.contains('dock--hidden')).toBe(false);
+  });
+
   it('opens, minimizes, restores and closes a window without losing its filter', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

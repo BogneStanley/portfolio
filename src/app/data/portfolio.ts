@@ -236,6 +236,29 @@ export const PROJECTS: Project[] = [
     number: '05',
   },
   {
+    id: 'afrolancer',
+    title: 'Afrolancer',
+    description:
+      'Marketplace panafricaine qui permet aux clients de rechercher des freelances vérifiés et de publier des projets. Conception et développement des interfaces Angular du parcours de mise en relation.',
+    details: {
+      description:
+        'Afrolancer met en relation des clients et des freelances africains. Les clients peuvent parcourir les profils par compétence et publier un brief. Les freelances peuvent présenter leur expérience, leur disponibilité, leur tarif et les liens vers leurs travaux.',
+      contribution:
+        'Conception et développement des interfaces Angular du parcours de mise en relation.',
+    },
+    technologies: ['Angular'],
+    topics: ['Recherche de talents', 'Publication de projets', 'Profils freelances'],
+    category: 'web',
+    image: '/projects/afrolancer.svg',
+    screenshot: {
+      src: '/projects/screens/afrolancer-pioneer.webp',
+      kind: 'web',
+      alt: 'Page publique du programme Pioneer 100 d’Afrolancer.',
+    },
+    links: [{ label: 'Voir le site', url: 'https://afrolancer.pro/' }],
+    number: '06',
+  },
+  {
     id: 'freemopay',
     title: 'FreemoPay',
     description:
@@ -279,7 +302,7 @@ export const PROJECTS: Project[] = [
       kind: 'web',
       alt: 'Accueil du site FreemoPay avec l’interface de l’application mobile en aperçu.',
     },
-    number: '06',
+    number: '07',
   },
   {
     id: 'toupesu',
@@ -325,7 +348,7 @@ export const PROJECTS: Project[] = [
       kind: 'web',
       alt: 'Accueil de Toupesu avec les aperçus des interfaces web et mobile.',
     },
-    number: '07',
+    number: '08',
   },
   {
     id: 'mokaa',
@@ -364,7 +387,7 @@ export const PROJECTS: Project[] = [
       kind: 'mobile',
       alt: 'Capture de l’application Mokaa publiée sur Google Play',
     },
-    number: '08',
+    number: '09',
   },
   {
     id: 'badgee',
@@ -405,7 +428,7 @@ export const PROJECTS: Project[] = [
         label: 'Capture Google Play 3',
       },
     ],
-    number: '09',
+    number: '10',
   },
   {
     id: 'get-typed-router',
@@ -422,7 +445,7 @@ export const PROJECTS: Project[] = [
       alt: 'Page officielle du package Get Typed Router sur pub.dev',
     },
     links: [{ label: 'Voir sur pub.dev', url: 'https://pub.dev/packages/get_typed_router' }],
-    number: '10',
+    number: '11',
   },
   {
     id: 'form-validator-x',
@@ -439,7 +462,7 @@ export const PROJECTS: Project[] = [
       alt: 'Page officielle du package Form Validator X sur pub.dev',
     },
     links: [{ label: 'Voir sur pub.dev', url: 'https://pub.dev/packages/form_validator_x' }],
-    number: '11',
+    number: '12',
   },
   {
     id: 'cours-flutter',
@@ -456,7 +479,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     image: '/projects/cours-flutter.svg',
-    number: '12',
+    number: '13',
   },
   {
     id: 'cours-figma',
@@ -473,7 +496,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     image: '/projects/cours-figma.svg',
-    number: '13',
+    number: '14',
   },
   {
     id: 'dev-talk',
@@ -495,7 +518,7 @@ export const PROJECTS: Project[] = [
       alt: 'Chaîne YouTube The Dev Talk Show Camer et ses épisodes',
     },
     links: [{ label: 'Voir la chaîne YouTube', url: 'https://www.youtube.com/@TheDevTalkShowCMR' }],
-    number: '14',
+    number: '15',
   },
   {
     id: 'metoua',
@@ -511,7 +534,7 @@ export const PROJECTS: Project[] = [
     topics: ['Mobilité', 'Taxi à la demande', 'Covoiturage'],
     category: 'mobile',
     image: '/projects/metoua.svg',
-    number: '15',
+    number: '16',
   },
   {
     id: 'kusa',
@@ -527,22 +550,6 @@ export const PROJECTS: Project[] = [
     topics: ['Paiements', 'Migration backend', 'API'],
     category: 'backend',
     image: '/projects/kusa.svg',
-    number: '16',
-  },
-  {
-    id: 'afrolancer',
-    title: 'Afrolancer',
-    description:
-      'Plateforme reliant freelances et clients autour de prestations de services. Conception et développement des interfaces Angular pour le parcours web de mise en relation.',
-    details: {
-      description: 'Plateforme reliant freelances et clients autour de prestations de services.',
-      contribution:
-        'Conception et développement des interfaces Angular du parcours de mise en relation.',
-    },
-    technologies: ['Angular'],
-    topics: ['Freelance', 'Mise en relation', 'Interfaces web'],
-    category: 'web',
-    image: '/projects/afrolancer.svg',
     number: '17',
   },
 ];
