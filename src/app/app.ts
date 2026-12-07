@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   effect,
-  untracked,
   DestroyRef,
   ElementRef,
   inject,
@@ -16,7 +15,6 @@ import { PhoneHome } from './components/phone-home/phone-home';
 import { TechOrbit } from './components/tech-orbit/tech-orbit';
 import { SocialLinks } from './components/social-links/social-links';
 import { BrandMark } from './components/brand-mark/brand-mark';
-import { gsap } from 'gsap';
 import { DesktopWindow } from './components/desktop-window/desktop-window';
 import { AppIcon, IconName } from './components/app-icon/app-icon';
 import { WindowContent } from './components/window-content/window-content';
@@ -50,6 +48,7 @@ export class App {
   ];
   protected readonly profile = PROFILE;
   protected readonly applications = APPLICATIONS;
+  protected readonly windowPaths = WINDOW_PATHS;
   protected readonly currentTime = signal(this.formatTime());
   protected readonly settings = inject(PreferencesStore);
   protected readonly manager = inject(WindowManager);
@@ -75,6 +74,11 @@ export class App {
   protected readonly activeWindow = computed(() =>
     Object.values(this.windows()).some((item) => item.status === 'open'),
   );
+  protected readonly sectionTitle = computed(() => {
+    const foreground = this.foregroundWindow();
+    const app = this.applications.find(({ id }) => id === foreground);
+    return app ? `${app.label} · ${this.profile.name}` : `${this.profile.name}, ingénieur logiciel à Yaoundé`;
+  });
   protected readonly windowMaximized = computed(() => {
     const id = this.foregroundWindow();
     return id !== null && this.windows()[id].presentation === 'maximized';
@@ -85,9 +89,6 @@ export class App {
   protected readonly immersiveNotice = signal('');
   protected readonly pageOpen = signal(false);
   private focusFrame?: number;
-  private introduction?: gsap.core.Timeline;
-  private immersionContext?: gsap.Context;
-  private immersionTimeline?: gsap.core.Timeline;
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -118,13 +119,6 @@ export class App {
         void this.router.navigateByUrl(path, { replaceUrl: true, info: this.foregroundNavigation });
       }
     });
-    effect(() => {
-      if (this.settings.reducedMotion())
-        untracked(() => {
-          this.introduction?.progress(1).pause();
-          this.immersionTimeline?.progress(1).pause();
-        });
-    });
     afterNextRender(() => {
       const root = this.host.nativeElement;
       const desktop = root.querySelector<HTMLElement>('.desktop');
@@ -145,7 +139,6 @@ export class App {
         document.removeEventListener('fullscreenchange', onFullscreenChange);
         document.removeEventListener('keydown', onEscape);
         if (this.focusFrame !== undefined) cancelAnimationFrame(this.focusFrame);
-        this.immersionContext?.revert();
       });
       let frame = 0;
       const measure = () => {
@@ -190,24 +183,7 @@ export class App {
         cancelAnimationFrame(frame);
       });
       const clock = window.setInterval(() => this.currentTime.set(this.formatTime()), 1000);
-      const media = gsap.matchMedia();
-      media.add(
-        '(prefers-reduced-motion: no-preference)',
-        () => {
-          if (this.settings.reducedMotion()) return;
-          this.introduction = gsap
-            .timeline({ defaults: { ease: 'power3.out' } })
-            .from('.menu-bar', { y: -12, opacity: 0, duration: 0.6 })
-            .from('.hero__line', { y: 35, opacity: 0, stagger: 0.09, duration: 0.8 }, '-=0.3')
-            .from('.desktop-icon', { y: 16, opacity: 0, stagger: 0.07, duration: 0.5 }, '-=0.5')
-            .from('.dock', { y: 30, opacity: 0, duration: 0.65 }, '-=0.4');
-        },
-        this.host.nativeElement,
-      );
-      this.destroyRef.onDestroy(() => {
-        clearInterval(clock);
-        media.revert();
-      });
+      this.destroyRef.onDestroy(() => clearInterval(clock));
     });
   }
   protected async enterImmersive(): Promise<void> {
@@ -217,26 +193,7 @@ export class App {
     this.enteringImmersive.set(true);
     this.immersiveNotice.set('');
     this.manager.dismissPanels();
-    this.introduction?.progress(1).pause();
     this.immersive.set(true);
-    this.immersionContext?.revert();
-    if (!this.settings.reducedMotion()) {
-      this.immersionContext = gsap.context(() => {
-        this.immersionTimeline = gsap
-          .timeline({ defaults: { ease: 'power3.out' } })
-          .fromTo(
-            '.desktop-icon',
-            { y: 12, opacity: 0.35 },
-            { y: 0, opacity: 1, stagger: 0.06, duration: 0.45, clearProps: 'transform,opacity' },
-          )
-          .fromTo(
-            '.dock',
-            { opacity: 0.25 },
-            { opacity: 1, duration: 0.5, clearProps: 'opacity' },
-            0,
-          );
-      }, this.host.nativeElement);
-    }
     try {
       // Appel direct depuis le clic : le navigateur exige une activation utilisateur.
       if (!desktop.requestFullscreen || document.fullscreenEnabled === false) {

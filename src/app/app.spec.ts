@@ -1,10 +1,11 @@
 import { DeferBlockBehavior } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { PROJECTS, PROFILE, SKILLS, SOCIAL_PROFILES } from './data/portfolio';
+import { PortfolioSeo } from './seo/portfolio-seo';
 import { WindowManager } from './windows/window-manager';
 
 describe('Portfolio desktop', () => {
@@ -21,7 +22,10 @@ describe('Portfolio desktop', () => {
     );
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: TitleStrategy, useExisting: PortfolioSeo },
+      ],
       deferBlockBehavior: DeferBlockBehavior.Playthrough,
     });
   });
@@ -135,13 +139,14 @@ describe('Portfolio desktop', () => {
     expect(dockIds()).toEqual(['dock-chat', 'dock-settings']);
   });
 
-  it('hides the dock for a maximized foreground window and shows it again on restore', () => {
+  it('hides the dock for a maximized foreground window and shows it again on restore', async () => {
     const fixture = TestBed.createComponent(App);
     const manager = TestBed.inject(WindowManager);
     fixture.detectChanges();
     manager.setWorkspace({ x: 12, y: 58, width: 1256, height: 640 }, true);
     manager.open('projects');
     fixture.detectChanges();
+    await fixture.whenStable();
 
     const root = fixture.nativeElement as HTMLElement;
     const dock = root.querySelector('.dock')!;
