@@ -92,6 +92,10 @@
 .immersion-enter {
   animation: immersion-reveal 0.65s ease 0.2s both;
 }
+.desktop--immersive .desktop-icon,
+.desktop--immersive .dock__item {
+  animation: immersion-reveal 0.45s ease-out both;
+}
 @keyframes immersion-reveal {
   from {
     opacity: 0;
@@ -126,7 +130,9 @@
   .desktop::before {
     transition: none;
   }
-  .immersion-enter {
+  .immersion-enter,
+  .desktop--immersive .desktop-icon,
+  .desktop--immersive .dock__item {
     animation: none;
   }
 }

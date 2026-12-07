@@ -14,7 +14,9 @@ Le conteneur Nginx local a transféré **134 749 octets avec gzip** pour les JS/
 
 La réduction du chargement initial brut est d’environ 19 %. Les estimations Angular ne sont pas des mesures réseau ou un score Lighthouse. Les valeurs peuvent varier avec les évolutions du code.
 
-Le bloc `@defer (on immediate)` est créé uniquement lorsqu’une fenêtre est ouverte. Angular charge alors le composant et ses dépendances, affiche un état de chargement si nécessaire et un message en cas d’échec. Le premier dossier paie le coût de téléchargement du chunk ; les suivants réutilisent le module. Les fenêtres réduites restent montées afin de conserver leurs filtres et leur état.
+Le build prérendu livre environ 405 Ko bruts de JS et CSS initiaux, contre 448 Ko avant cette mise à jour. Angular estime leur transfert compressé à 111 Ko contre 126 Ko. Ces chiffres excluent les modules chargés après le rendu initial et ne correspondent pas à une mesure sur le site en production.
+
+Le contenu d’un dossier accessible par son URL existe déjà dans le HTML. Angular charge le code des fenêtres et de l’orbite séparément pour l’interactivité. GSAP se trouve dans un module différé. Les fenêtres réduites restent montées pour conserver leurs filtres et leur état.
 
 Les budgets de compilation n’ont pas été relevés. Le budget initial de 500 Ko est respecté. Les styles sont organisés par responsabilité (bureau, raccourcis, dock, interactions, contenus et profil) ; les anciennes règles de titre d’introduction devenues inutilisées ont été supprimées. Les feuilles respectent le seuil de 4 Ko par fichier compilé.
 
@@ -26,7 +28,7 @@ Nginx active gzip pour les ressources textuelles. Les captures WebP et les SVG s
 - Autres ressources statiques : `public, max-age=3600`.
 - HTML, sitemap et robots : `no-cache` pour revalidation.
 - Ressources inexistantes : HTTP 404, sans faux document HTML.
-- Navigation cliente : repli sur `index.html`.
+- Accès direct aux sections et aux projets : document HTML prérendu propre à chaque adresse. Une page inconnue renvoie HTTP 404.
 
 Les icônes flottantes restent masquées sur les petits écrans et respectent la réduction des animations. Elles n’occupent pas la navigation clavier.
 
@@ -34,7 +36,7 @@ Les icônes flottantes restent masquées sur les petits écrans et respectent la
 
 Le conteneur a été vérifié sur ordinateur et à 390 × 844 : ouverture des 15 projets à la demande, dock masqué sur mobile, absence de débordement horizontal, ouverture de l’assistant et retour au bureau. Aucune erreur console n’a été relevée lors de cette vérification. Le contrôle de santé Docker est passé à `healthy`.
 
-Le script `scripts/check-http.mjs` vérifie les réponses du conteneur : état de santé, HTML, métadonnées, image PNG, gzip, cache différencié, conservation des en-têtes, 404 des ressources manquantes et repli de navigation Angular. Il peut être relancé avec `node scripts/check-http.mjs http://localhost:8080`.
+Le script `scripts/check-http.mjs` vérifie la santé du conteneur, le contenu prérendu des fiches, les métadonnées, le sitemap, la compression, le cache et les réponses 404. Il peut être relancé avec `node scripts/check-http.mjs http://localhost:8080`.
 
 La CI vérifie les tests Angular, les tests de génération SEO, le build de production et le conteneur Nginx. Le domaine, les URL de partage, les données structurées et le sitemap sont générés ensemble pour éviter les liens contradictoires.
 

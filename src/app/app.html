@@ -5,7 +5,9 @@
   [class.desktop--mobile-folder]="manager.mobile() && activeWindow()"
   (pointerdown)="dismissMenu($event)"
 >
-  <h1 class="sr-only">Portfolio de {{ profile.name }}</h1>
+  @if (!pageOpen()) {
+    <h1 class="sr-only">{{ sectionTitle() }}</h1>
+  }
   <header class="menu-bar">
     <a class="identity" routerLink="/"
       ><app-brand-mark class="brand-mark" /><strong>{{ profile.name }}</strong></a
@@ -47,7 +49,6 @@
       [time]="currentTime()"
       [dark]="settings.effectiveTheme() === 'dark'"
       [immersive]="immersive()"
-      (applicationOpened)="open($event)"
       (themeToggled)="
         settings.update({ theme: settings.effectiveTheme() === 'dark' ? 'light' : 'dark' })
       "
@@ -56,16 +57,15 @@
   } @else {
     <nav class="desktop-icons" aria-label="Applications du bureau">
       @for (app of applications; track app.id) {
-        <button
+        <a
           class="desktop-icon"
           [attr.data-window-id]="app.id"
-          type="button"
-          (click)="open(app.id)"
+          [routerLink]="['/', windowPaths[app.id]]"
           [attr.aria-label]="'Ouvrir ' + app.label"
         >
           <span class="desktop-icon__symbol"><app-icon [name]="app.id" /></span
           ><span>{{ app.label }}</span>
-        </button>
+        </a>
       }
     </nav>
   }
@@ -86,7 +86,7 @@
     </h2>
     <p class="hero__description hero__line">
       {{ profile.name }} <br />
-      {{ profile.role }}.<br />Java, Spring Boot, Angular et Flutter.
+      {{ profile.role }} · {{ profile.location }}<br />Java, Spring Boot, Angular et Flutter.
     </p>
     <button class="primary-button hero__line" type="button" (click)="enterImmersive()">
       Entrer dans l’expérience <app-icon name="arrow" />
@@ -94,7 +94,9 @@
     <span class="hero__annotation hero__line">Passez en plein écran. Explorez à votre rythme.</span>
   </section>
 
-  <app-tech-orbit [hidden]="activeWindow() || immersive()" />
+  @defer (on idle; hydrate on viewport) {
+    <app-tech-orbit [hidden]="activeWindow() || immersive()" />
+  }
 
   @if (immersive() && !activeWindow()) {
     <section
@@ -120,27 +122,27 @@
   <div class="windows-layer">
     @for (app of applications; track app.id) {
       @if (windows()[app.id].status !== 'closed') {
-        <app-desktop-window
-          [attr.data-window]="app.id"
-          [windowId]="app.id"
-          [title]="app.label"
-          [subtitle]="app.file"
-          [layer]="windows()[app.id].layer"
-          [minimized]="windows()[app.id].status === 'minimized'"
-          (activated)="bringToFront(app.id)"
-          (closed)="setStatus(app.id, 'closed')"
-          (reduced)="setStatus(app.id, 'minimized')"
-        >
-          @defer (on immediate) {
+        @defer (on immediate; hydrate on immediate) {
+          <app-desktop-window
+            [attr.data-window]="app.id"
+            [windowId]="app.id"
+            [title]="app.label"
+            [subtitle]="app.file"
+            [layer]="windows()[app.id].layer"
+            [minimized]="windows()[app.id].status === 'minimized'"
+            (activated)="bringToFront(app.id)"
+            (closed)="setStatus(app.id, 'closed')"
+            (reduced)="setStatus(app.id, 'minimized')"
+          >
             <app-window-content [section]="app.id" (applicationRequested)="open($event)" />
-          } @loading (after 150ms) {
-            <p class="window-loading" role="status">Ouverture du dossier…</p>
-          } @error {
-            <p class="window-loading" role="alert">
-              Le dossier n’a pas pu être chargé. Fermez-le puis réessayez.
-            </p>
-          }
-        </app-desktop-window>
+          </app-desktop-window>
+        } @loading (after 150ms) {
+          <p class="window-loading" role="status">Ouverture du dossier…</p>
+        } @error {
+          <p class="window-loading" role="alert">
+            Le dossier n’a pas pu être chargé. Actualisez la page pour réessayer.
+          </p>
+        }
       }
     }
     <app-window-overlays />

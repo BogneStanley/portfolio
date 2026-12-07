@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PhoneHome } from './phone-home';
-import { APPLICATIONS, WindowId } from '../../data/portfolio';
+import { APPLICATIONS, WINDOW_PATHS } from '../../data/portfolio';
 
 describe('Phone home screen', () => {
   afterEach(() => TestBed.resetTestingModule());
-  it('opens each application and exposes the theme and immersive controls', () => {
+  it('links to each application and exposes the theme and immersive controls', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(PhoneHome);
     fixture.componentRef.setInput('time', '09:41');
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('time')?.textContent).toBe('09:41');
-    const opened: WindowId[] = [];
-    fixture.componentInstance.applicationOpened.subscribe((id) => opened.push(id));
-    const buttons = root.querySelectorAll<HTMLButtonElement>('.phone-app');
-    expect(buttons.length).toBe(APPLICATIONS.length);
-    for (const button of buttons) button.click();
-    expect(opened).toEqual(APPLICATIONS.map((app) => app.id));
+    const links = root.querySelectorAll<HTMLAnchorElement>('.phone-app');
+    expect([...links].map((link) => link.getAttribute('href'))).toEqual(
+      APPLICATIONS.map(({ id }) => `/${WINDOW_PATHS[id]}`),
+    );
     let toggled = false;
     fixture.componentInstance.themeToggled.subscribe(() => (toggled = true));
     root.querySelector<HTMLButtonElement>('[aria-label="Activer le thème clair"]')!.click();

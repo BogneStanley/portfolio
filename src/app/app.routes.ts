@@ -1,5 +1,5 @@
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
-import { APPLICATIONS, PROFILE, PROJECTS, WINDOW_PATHS } from './data/portfolio';
+import { APPLICATIONS, PROJECTS, WINDOW_PATHS } from './data/portfolio';
 
 function findProject(route: ActivatedRouteSnapshot) {
   const id = route.paramMap.get('id');
@@ -9,16 +9,15 @@ function findProject(route: ActivatedRouteSnapshot) {
 export const routes: Routes = [
   {
     path: `${WINDOW_PATHS.projects}/:id`,
-    loadComponent: () => import('./components/project-detail/project-detail').then((m) => m.ProjectDetail),
+    loadComponent: () =>
+      import('./components/project-detail/project-detail').then((m) => m.ProjectDetail),
     resolve: { project: findProject },
-    title: (route) => `${findProject(route)?.title ?? 'Projet introuvable'} | ${PROFILE.name}`,
   },
-  ...APPLICATIONS.map(({ id, label }) => ({
+  ...APPLICATIONS.map(({ id }) => ({
     path: WINDOW_PATHS[id],
-    title: `${label} | ${PROFILE.name}`,
     data: { windowId: id },
     children: [],
   })),
-  { path: '', pathMatch: 'full', title: `${PROFILE.name}, Portfolio`, children: [] },
+  { path: '', pathMatch: 'full', children: [] },
   { path: '**', redirectTo: '' },
 ];

@@ -31,11 +31,11 @@
 
   <nav class="desktop-icons phone-apps" aria-label="Applications du téléphone">
     @for (app of applications; track app.id; let index = $index) {
-    <button class="desktop-icon phone-app" [attr.data-window-id]="app.id" [style.--order]="index" type="button"
-      [attr.aria-label]="'Ouvrir ' + app.label" (click)="applicationOpened.emit(app.id)">
+    <a class="desktop-icon phone-app" [attr.data-window-id]="app.id" [style.--order]="index"
+      [attr.aria-label]="'Ouvrir ' + app.label" [routerLink]="['/', windowPaths[app.id]]">
       <span class="phone-app__tile"><app-icon [name]="app.id" /></span>
       <span class="phone-app__label">{{ app.label }}</span>
-    </button>
+    </a>
     }
   </nav>
 
