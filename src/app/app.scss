@@ -79,7 +79,7 @@ time {
 }
 .hero {
   position: absolute;
-  left: clamp(150px, 19vw, 300px);
+  left: clamp(196px, 19vw, 300px);
   top: 50%;
   transform: translateY(-49%);
   z-index: 0;
@@ -180,9 +180,6 @@ app-desktop-window {
   }
   .menu-bar__subtitle {
     display: none;
-  }
-  .hero {
-    left: 150px;
   }
   .hero-title {
     font-size: calc((clamp(46px, 8vw, 70px)) * var(--text-scale));

@@ -23,7 +23,7 @@ import {
 })
 export class WindowContent {
   readonly section = input.required<WindowId>();
-  readonly contactRequested = output<void>();
+  readonly applicationRequested = output<WindowId>();
   protected readonly profile = PROFILE;
   protected readonly projects = PROJECTS;
   protected readonly skills = SKILLS;
@@ -43,7 +43,9 @@ export class WindowContent {
     const filter = this.activeFilter();
     return filter === 'all'
       ? this.projects
-      : this.projects.filter((project) => project.category === filter);
+      : this.projects.filter(
+          (project) => project.category === filter || project.additionalCategories?.includes(filter),
+        );
   });
   protected readonly copied = signal(false);
   private copyTimeout?: ReturnType<typeof setTimeout>;

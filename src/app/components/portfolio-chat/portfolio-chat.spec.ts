@@ -49,6 +49,7 @@ describe('Portfolio chat', () => {
     const manager = TestBed.inject(WindowManager);
     manager.setWorkspace({ x: 0, y: 0, width: 390, height: 844 }, false, true);
     manager.open('chat');
+    fixture.componentInstance.sourceRequested.subscribe((source) => manager.open(source));
     root.querySelectorAll<HTMLButtonElement>('.suggestions button')[1].click();
     fixture.detectChanges();
     await fixture.whenStable();

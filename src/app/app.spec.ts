@@ -1,7 +1,9 @@
 import { DeferBlockBehavior } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
+import { routes } from './app.routes';
 import { PROJECTS, PROFILE, SKILLS, SOCIAL_PROFILES } from './data/portfolio';
 import { WindowManager } from './windows/window-manager';
 
@@ -19,12 +21,82 @@ describe('Portfolio desktop', () => {
     );
     TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding())],
       deferBlockBehavior: DeferBlockBehavior.Playthrough,
     });
   });
   afterEach(() => {
     TestBed.resetTestingModule();
     vi.unstubAllGlobals();
+  });
+
+  it('opens a section directly and keeps its project filter when returning from a project detail', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await router.navigateByUrl('/projets');
+    await fixture.whenStable();
+
+    const window = root.querySelector('app-desktop-window[data-window="projects"]');
+    expect(window).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-filter="backend"]')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLAnchorElement>('a[href="/projets/kusa"]')!.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/projets/kusa');
+    expect(root.querySelector('.project-detail h1')?.textContent).toBe('Kusa');
+    expect(root.querySelector('.desktop')?.hasAttribute('hidden')).toBe(true);
+    root.querySelector<HTMLAnchorElement>('.project-detail a[href="/projets"]')!.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/projets');
+    expect(root.querySelector('app-desktop-window[data-window="projects"]')).toBe(window);
+    expect(root.querySelectorAll('.project-card')).toHaveLength(1);
+  });
+
+  it('loads project details directly and displays an unknown project without opening the desktop', async () => {
+    const fixture = TestBed.createComponent(App);
+    const root = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/projets/freemopay');
+    await fixture.whenStable();
+    expect(root.querySelector('.project-detail h1')?.textContent).toBe('FreemoPay');
+    expect(root.querySelector('.project-detail img')?.getAttribute('src')).toContain('freemopay');
+    expect(document.title).toBe('FreemoPay | Bogne Stanley');
+
+    await router.navigateByUrl('/projets/inconnu');
+    await fixture.whenStable();
+    expect(root.querySelector('.project-detail h1')?.textContent).toBe('Projet introuvable');
+    expect(root.querySelector('.desktop')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('switches the active project visual and resets the gallery on a different project URL', async () => {
+    const fixture = TestBed.createComponent(App);
+    const root = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const visual = () => root.querySelector('.project-detail__visual img')?.getAttribute('src');
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/projets/freemopay');
+    await fixture.whenStable();
+    expect(visual()).toBe('/projects/screens/freemopay-accueil.webp');
+    expect(root.querySelector('#project-contribution')).not.toBeNull();
+    expect(root.querySelector('#project-architecture')).toBeNull();
+
+    const thumbnail = root.querySelector<HTMLButtonElement>('button[aria-label="Application mobile FreemoPay"]')!;
+    thumbnail.click();
+    fixture.detectChanges();
+    expect(visual()).toBe('/projects/screens/freemopay.webp');
+    expect(thumbnail.getAttribute('aria-pressed')).toBe('true');
+
+    await router.navigateByUrl('/projets/portfolio');
+    await fixture.whenStable();
+    expect(visual()).toBe('/projects/screens/portfolio.png');
+    expect(root.querySelector('#project-architecture')).not.toBeNull();
   });
 
   it('keeps only pinned or launched apps in the dock and follows the foreground window', async () => {
@@ -61,6 +133,26 @@ describe('Portfolio desktop', () => {
     await click('#dock-chat');
     await click('.window__close');
     expect(dockIds()).toEqual(['dock-chat', 'dock-settings']);
+  });
+
+  it('hides the dock for a maximized foreground window and shows it again on restore', () => {
+    const fixture = TestBed.createComponent(App);
+    const manager = TestBed.inject(WindowManager);
+    fixture.detectChanges();
+    manager.setWorkspace({ x: 12, y: 58, width: 1256, height: 640 }, true);
+    manager.open('projects');
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const dock = root.querySelector('.dock')!;
+    const maximize = root.querySelector<HTMLButtonElement>('.window__maximize')!;
+    maximize.click();
+    fixture.detectChanges();
+    expect(dock.classList.contains('dock--hidden')).toBe(true);
+
+    maximize.click();
+    fixture.detectChanges();
+    expect(dock.classList.contains('dock--hidden')).toBe(false);
   });
 
   it('opens, minimizes, restores and closes a window without losing its filter', async () => {
@@ -245,6 +337,7 @@ describe('Immersive desktop', () => {
     );
     TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding())],
       deferBlockBehavior: DeferBlockBehavior.Playthrough,
     });
   });

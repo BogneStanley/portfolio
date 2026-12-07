@@ -62,7 +62,7 @@
           @for (source of message.sources; track source) {
             <button
               type="button"
-              (click)="openSource(source)"
+              (click)="sourceRequested.emit(source)"
               [attr.aria-label]="'Ouvrir ' + sourceLabels[source] + ' depuis la réponse'"
             >
               {{ sourceLabels[source] }}<span aria-hidden="true">↗</span>

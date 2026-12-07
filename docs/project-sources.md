@@ -28,7 +28,7 @@ Les captures des cinq applications mobiles proviennent de leurs fiches Google Pl
 - Get Typed Router : https://pub.dev/packages/get_typed_router
 - The Dev Talk Show CMR : https://www.youtube.com/@TheDevTalkShowCMR
 
-Les captures de ces trois pages publiques sont intégrées aux cadres du portfolio, sur les couvertures SVG existantes. La capture de Blue Data est recadrée à l’affichage de 6 % en haut pour masquer son bandeau sandbox ; le fichier source reste intact.
+Les captures de ces trois pages publiques sont intégrées aux cadres du portfolio, sur les couvertures SVG existantes. La fiche Blue Data présente l’accueil sur ordinateur, le choix d’un forfait, le formulaire de recharge et l’accueil mobile.
 
 ## Descriptions et classement
 

@@ -15,6 +15,9 @@
     0 12px 35px var(--shadow-soft),
     inset 0 1px var(--shine);
 }
+.dock--hidden {
+  visibility: hidden;
+}
 .dock__item {
   position: relative;
   display: grid;

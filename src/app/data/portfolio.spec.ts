@@ -16,14 +16,18 @@ describe('Project catalogue', () => {
         'form-validator-x',
         'dev-talk',
         'portfolio',
+        'makeba-new-style',
       ]),
     );
-    expect(new Set(ids).size).toBe(16);
+    expect(new Set(ids).size).toBe(17);
     expect(PROJECTS.filter((project) => project.category === 'learning')).toHaveLength(2);
   });
-  it('places projects without public links last and numbers the catalogue in display order', () => {
+  it('groups linked projects by category, places other projects last and numbers the catalogue', () => {
     const firstWithoutLink = PROJECTS.findIndex((project) => !project.links?.length);
     expect(firstWithoutLink).toBeGreaterThan(0);
+    const categories = PROJECTS.slice(0, firstWithoutLink).map((project) => project.category);
+    const groups = categories.filter((category, index) => category !== categories[index - 1]);
+    expect(groups).toEqual(['web', 'mobile', 'package', 'learning', 'media']);
     expect(PROJECTS.slice(firstWithoutLink).every((project) => !project.links?.length)).toBe(true);
     expect(PROJECTS.map((project) => project.number)).toEqual(
       PROJECTS.map((_, index) => String(index + 1).padStart(2, '0')),

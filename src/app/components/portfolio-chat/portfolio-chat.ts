@@ -5,6 +5,7 @@ import {
   Component,
   ElementRef,
   inject,
+  output,
   signal,
   untracked,
   viewChild,
@@ -25,6 +26,7 @@ import { WindowManager } from '../../windows/window-manager';
   styleUrl: './portfolio-chat.scss',
 })
 export class PortfolioChat {
+  readonly sourceRequested = output<ChatSource>();
   protected readonly chat = inject(ChatStore);
   protected readonly profile = PROFILE;
   protected readonly draft = signal({ question: '' });
@@ -110,8 +112,5 @@ export class PortfolioChat {
     this.chat.reset();
     this.draft.set({ question: '' });
     this.input()?.nativeElement.focus({ preventScroll: true });
-  }
-  protected openSource(source: ChatSource): void {
-    this.manager.open(source);
   }
 }

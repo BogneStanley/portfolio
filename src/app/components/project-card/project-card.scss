@@ -24,6 +24,9 @@
   object-fit: cover;
   transition: transform 0.5s;
 }
+.project-card__preview--photo > img {
+  object-fit: contain;
+}
 .project-card__number {
   position: absolute;
   top: 9px;

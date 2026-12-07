@@ -4,6 +4,23 @@ export type WindowId =
 export type WindowStatus = 'closed' | 'open' | 'minimized';
 export type ProjectCategory = 'web' | 'backend' | 'mobile' | 'package' | 'media' | 'learning';
 export type ProjectFilter = 'all' | ProjectCategory;
+export const WINDOW_PATHS: Record<WindowId, string> = {
+  projects: 'projets',
+  about: 'a-propos',
+  skills: 'competences',
+  experiences: 'experiences',
+  contact: 'contact',
+  chat: 'assistant',
+  settings: 'parametres',
+};
+export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  web: 'Application web',
+  backend: 'API & backend',
+  mobile: 'Application mobile',
+  package: 'Package Flutter',
+  media: 'Podcast',
+  learning: 'Formation',
+};
 export const SOCIAL_PROFILES: Partial<Record<'linkedin' | 'github', string>> = {
   linkedin: 'https://www.linkedin.com/in/stanley-bogne-moafo-160bb61a8/',
   github: 'https://github.com/BogneStanley',
@@ -14,11 +31,14 @@ export interface Project {
   description: string;
   technologies: string[];
   category: ProjectCategory;
+  additionalCategories?: readonly ProjectCategory[];
   image: string;
   number: string;
   topics: string[];
   links?: { label: string; url: string }[];
   screenshot?: { src: string; kind: 'mobile' | 'web'; alt: string; cropTop?: number };
+  gallery?: { src: string; alt: string; label: string }[];
+  details?: { description?: string; contribution?: string; architecture?: string };
 }
 export const PROFILE = {
   name: 'Bogne Stanley',
@@ -50,69 +70,99 @@ export const APPLICATIONS: { id: WindowId; label: string; short: string; file: s
 ];
 export const PROJECTS: Project[] = [
   {
-    id: 'freemopay',
-    title: 'FreemoPay',
+    id: 'portfolio',
+    title: 'Portfolio',
     description:
-      'Application de tontine et d’épargne collective : centralisation des cotisations, suivi des contributions et bilans de groupe. Conception et développement mobile et backend chez Freemo.',
-    technologies: ['Flutter', 'Spring Boot'],
-    topics: ['Tontines', 'Épargne collective', 'Suivi des cotisations'],
-    category: 'mobile',
-    image: '/projects/freemopay.svg',
-    links: [
+      'Portfolio interactif inspiré d’un système d’exploitation : fenêtres déplaçables et redimensionnables, ancrage des applications, thèmes personnalisables et assistant local. Sur mobile, le bureau devient un écran d’accueil avec des applications en plein écran.',
+    details: {
+      architecture:
+        'Application Angular à composants autonomes. Un service central gère l’état et la disposition des fenêtres avec des signaux. Les routes et les liens directs sont gérés par Angular Router. Nginx sert les fichiers statiques de l’application dans un conteneur Docker.',
+    },
+    technologies: ['Angular', 'TypeScript', 'GSAP', 'SCSS', 'Docker'],
+    topics: ['Interface interactive', 'Animations', 'Design responsive'],
+    category: 'web',
+    image: '/projects/portfolio.svg',
+    gallery: [
       {
-        label: 'Google Play',
-        url: 'https://play.google.com/store/apps/details?id=com.freemopay.freemoapp',
+        src: '/projects/screens/portfolio-mobile.webp',
+        alt: 'Écran d’accueil du portfolio sur mobile avec le profil et les raccourcis des sections.',
+        label: 'Portfolio sur mobile',
       },
     ],
     screenshot: {
-      src: '/projects/screens/freemopay.webp',
-      kind: 'mobile',
-      alt: 'Capture de l’application Freemopay publiée sur Google Play',
+      src: '/projects/screens/portfolio.png',
+      kind: 'web',
+      alt: 'Bureau du portfolio de Bogne Stanley avec sa présentation et ses technologies',
     },
+    links: [{ label: 'Explorer le portfolio', url: 'https://stanley-bogne.me/' }],
     number: '01',
   },
   {
-    id: 'mokaa',
-    title: 'Mokaa',
+    id: 'makeba-new-style',
+    title: 'Makeba New Style',
     description:
-      'Application de cartes de paiement virtuelles pour les achats en ligne. Elle permet de créer, recharger via Mobile Money, bloquer et débloquer ses cartes, puis de suivre ses opérations. Développement de l’application Flutter.',
-    technologies: ['Flutter'],
-    topics: ['Cartes virtuelles', 'Paiement en ligne', 'Mobile Money'],
-    category: 'mobile',
-    image: '/projects/mokaa.svg',
-    links: [
+      'Boutique en ligne de mode féminine proposant des hauts, jeans, pantalons et robes pour le quotidien et les sorties.',
+    technologies: [],
+    topics: ['E-commerce', 'Mode féminine', 'Catalogue de vêtements'],
+    category: 'web',
+    image: '/projects/makeba-new-style.svg',
+    gallery: [
       {
-        label: 'Google Play',
-        url: 'https://play.google.com/store/apps/details?id=cm.freemo.mokaa.mokaa',
+        src: '/projects/screens/makeba-accueil.webp',
+        alt: 'Page d’accueil de Makeba New Style avec la sélection de vêtements et la navigation.',
+        label: 'Accueil de la boutique',
+      },
+      {
+        src: '/projects/screens/makeba-catalogue.webp',
+        alt: 'Page Collections avec les filtres et la grille du catalogue Makeba New Style.',
+        label: 'Catalogue et filtres',
+      },
+      {
+        src: '/projects/screens/makeba-mobile.webp',
+        alt: 'Fiche produit de Makeba New Style sur mobile avec le fil d’Ariane et la galerie.',
+        label: 'Fiche produit sur mobile',
       },
     ],
-    screenshot: {
-      src: '/projects/screens/mokaa.webp',
-      kind: 'mobile',
-      alt: 'Capture de l’application Mokaa publiée sur Google Play',
-    },
+    links: [{ label: 'Voir la boutique', url: 'https://makeba-ns.cm/' }],
     number: '02',
   },
   {
-    id: 'toupesu',
-    title: 'Toupesu',
+    id: 'bluedata',
+    title: 'Blue Data',
     description:
-      'Application de tontines permettant de créer des groupes, cotiser et suivre les transactions à distance. Le projet intègre aussi l’échange de devises. Conception, développement Flutter et déploiement.',
-    technologies: ['Flutter'],
-    topics: ['Tontines', 'Cotisations à distance', 'Change de devises'],
-    category: 'mobile',
-    image: '/projects/toupesu.svg',
+      'Service web de recharge de forfaits internet et de crédit Blue Camtel. L’utilisateur choisit une offre, renseigne le numéro bénéficiaire, paie par Mobile Money et suit la recharge pour lui-même ou un proche.',
+    technologies: [],
+    topics: ['Télécoms', 'Recharge Blue Camtel', 'Mobile Money'],
+    category: 'web',
     links: [
       {
-        label: 'Google Play',
-        url: 'https://play.google.com/store/apps/details?id=com.toupesu.toupesu',
+        label: 'Voir le site',
+        url: 'https://bluedata.stanley-bogne.me/',
       },
     ],
     screenshot: {
-      src: '/projects/screens/toupesu.webp',
-      kind: 'mobile',
-      alt: 'Capture de l’application Toupesu publiée sur Google Play',
+      src: '/projects/screens/bluedata.webp',
+      kind: 'web',
+      alt: 'Accueil de Blue Data sur ordinateur avec les options d’achat de crédit et de forfait.',
     },
+    image: '/projects/bluedata.svg',
+    gallery: [
+      {
+        src: '/projects/screens/bluedata-forfait.webp',
+        alt: 'Fenêtre de sélection du forfait Blue Camtel sur ordinateur.',
+        label: 'Choix d’un forfait',
+      },
+      {
+        src: '/projects/screens/bluedata-credit.webp',
+        alt: 'Formulaire de recharge Blue Data sur ordinateur avec les champs de montant et de numéros.',
+        label: 'Formulaire de recharge',
+      },
+      {
+        src: '/projects/screens/bluedata-mobile.webp',
+        alt: 'Accueil mobile de Blue Data avec les options d’achat de crédit et de forfait.',
+        label: 'Accueil sur mobile',
+      },
+    ],
     number: '03',
   },
   {
@@ -135,52 +185,209 @@ export const PROJECTS: Project[] = [
       alt: 'Capture du site Le Hiboo Experiences',
     },
     image: '/projects/lehiboo.svg',
-    number: '04',
-  },
-  {
-    id: 'bluedata',
-    title: 'Blue Data',
-    description:
-      'Service web de recharge de forfaits internet et de crédit Blue Camtel. L’utilisateur choisit une offre, renseigne le numéro bénéficiaire, paie par Mobile Money et suit la recharge pour lui-même ou un proche.',
-    technologies: [],
-    topics: ['Télécoms', 'Recharge Blue Camtel', 'Mobile Money'],
-    category: 'web',
-    links: [
+    gallery: [
       {
-        label: 'Voir le site',
-        url: 'https://bluedata.stanley-bogne.me/',
+        src: '/projects/screens/lehiboo-mobile.webp',
+        alt: 'Accueil mobile du Hiboo avec la présentation des activités et la barre de navigation.',
+        label: 'Accueil sur mobile',
       },
     ],
-    screenshot: {
-      src: '/projects/screens/bluedata.webp',
-      cropTop: 6,
-      kind: 'web',
-      alt: 'Capture du site Blue Data',
-    },
-    image: '/projects/bluedata.svg',
-    number: '05',
+    number: '04',
   },
   {
     id: 'smalldeals',
     title: 'SmallDeals',
     description:
-      'Marketplace mobile dédiée au commerce au Cameroun. Elle réunit des produits et des boutiques dans un même catalogue, avec commande depuis le téléphone, offres promotionnelles et livraison.',
+      'Marketplace web dédiée au commerce au Cameroun. Elle réunit des produits et des boutiques dans un même catalogue, avec des offres promotionnelles, la commande en ligne et la livraison.',
     technologies: [],
     topics: ['E-commerce', 'Marketplace', 'Commerce local'],
-    category: 'mobile',
+    category: 'web',
+    additionalCategories: ['mobile'],
     links: [
+      { label: 'Voir le site', url: 'https://small-deals.com/' },
       {
         label: 'Google Play',
         url: 'https://play.google.com/store/apps/details?id=cm.viaziza.smalldeals',
       },
     ],
     screenshot: {
-      src: '/projects/screens/smalldeals.webp',
-      kind: 'mobile',
-      alt: 'Visuel de SmallDeals publié sur Google Play',
+      src: '/projects/screens/smalldeals-webapp.webp',
+      kind: 'web',
+      alt: 'Accueil de la marketplace web SmallDeals, avec la recherche, les catégories et le catalogue.',
     },
     image: '/projects/smalldeals.svg',
+    gallery: [
+      {
+        src: '/projects/screens/smalldeals.webp',
+        alt: 'Catalogue de l’application mobile SmallDeals, présenté sur Google Play.',
+        label: 'Catalogue sur mobile',
+      },
+      {
+        src: '/projects/screens/smalldeals-2.webp',
+        alt: 'Deuxième capture officielle de SmallDeals sur Google Play.',
+        label: 'Capture Google Play 2',
+      },
+      {
+        src: '/projects/screens/smalldeals-3.webp',
+        alt: 'Troisième capture officielle de SmallDeals sur Google Play.',
+        label: 'Capture Google Play 3',
+      },
+    ],
+    number: '05',
+  },
+  {
+    id: 'afrolancer',
+    title: 'Afrolancer',
+    description:
+      'Marketplace panafricaine qui permet aux clients de rechercher des freelances vérifiés et de publier des projets. Conception et développement des interfaces Angular du parcours de mise en relation.',
+    details: {
+      description:
+        'Afrolancer met en relation des clients et des freelances africains. Les clients peuvent parcourir les profils par compétence et publier un brief. Les freelances peuvent présenter leur expérience, leur disponibilité, leur tarif et les liens vers leurs travaux.',
+      contribution:
+        'Conception et développement des interfaces Angular du parcours de mise en relation.',
+    },
+    technologies: ['Angular'],
+    topics: ['Recherche de talents', 'Publication de projets', 'Profils freelances'],
+    category: 'web',
+    image: '/projects/afrolancer.svg',
+    screenshot: {
+      src: '/projects/screens/afrolancer-pioneer.webp',
+      kind: 'web',
+      alt: 'Page publique du programme Pioneer 100 d’Afrolancer.',
+    },
+    links: [{ label: 'Voir le site', url: 'https://afrolancer.pro/' }],
     number: '06',
+  },
+  {
+    id: 'freemopay',
+    title: 'FreemoPay',
+    description:
+      'Application de tontine et d’épargne collective : centralisation des cotisations, suivi des contributions et bilans de groupe. Conception et développement mobile et backend chez Freemo.',
+    details: {
+      description:
+        'Application de tontine et d’épargne collective qui centralise les cotisations et permet aux groupes de suivre les contributions et de consulter leurs bilans.',
+      contribution: 'Conception et développement de l’application mobile et du backend chez Freemo.',
+    },
+    technologies: ['Flutter', 'Spring Boot'],
+    topics: ['Tontines', 'Épargne collective', 'Suivi des cotisations'],
+    category: 'mobile',
+    additionalCategories: ['web'],
+    image: '/projects/freemopay.svg',
+    gallery: [
+      {
+        src: '/projects/screens/freemopay.webp',
+        alt: 'Capture de l’application FreemoPay publiée sur Google Play.',
+        label: 'Application mobile FreemoPay',
+      },
+      {
+        src: '/projects/screens/freemopay-site.png',
+        alt: 'Visuel de l’application FreemoPay sur son site officiel.',
+        label: 'Visuel du site officiel',
+      },
+      {
+        src: '/projects/screens/freemopay-2.webp',
+        alt: 'Deuxième capture officielle de l’application FreemoPay sur Google Play.',
+        label: 'Capture Google Play 2',
+      },
+    ],
+    links: [
+      {
+        label: 'Google Play',
+        url: 'https://play.google.com/store/apps/details?id=com.freemopay.freemoapp',
+      },
+      { label: 'Voir le site', url: 'https://freemopay.com/' },
+    ],
+    screenshot: {
+      src: '/projects/screens/freemopay-accueil.webp',
+      kind: 'web',
+      alt: 'Accueil du site FreemoPay avec l’interface de l’application mobile en aperçu.',
+    },
+    number: '07',
+  },
+  {
+    id: 'toupesu',
+    title: 'Toupesu',
+    description:
+      'Application de tontines permettant de créer des groupes, cotiser et suivre les transactions à distance. Le projet intègre aussi l’échange de devises. Conception, développement Flutter et déploiement.',
+    details: {
+      description:
+        'Application de tontines permettant de créer des groupes, de cotiser et de suivre les transactions à distance. Le projet intègre aussi l’échange de devises.',
+      contribution: 'Conception, développement Flutter et déploiement.',
+    },
+    technologies: ['Flutter'],
+    topics: ['Tontines', 'Cotisations à distance', 'Change de devises'],
+    category: 'mobile',
+    additionalCategories: ['web'],
+    image: '/projects/toupesu.svg',
+    gallery: [
+      {
+        src: '/projects/screens/toupesu.webp',
+        alt: 'Capture de l’application Toupesu publiée sur Google Play.',
+        label: 'Capture Google Play',
+      },
+      {
+        src: '/projects/screens/toupesu-web.png',
+        alt: 'Interface Toupesu sur un ordinateur, présentée sur le site officiel.',
+        label: 'Interface web',
+      },
+      {
+        src: '/projects/screens/toupesu-mobile.png',
+        alt: 'Interface Toupesu sur un téléphone, présentée sur le site officiel.',
+        label: 'Interface mobile',
+      },
+    ],
+    links: [
+      {
+        label: 'Google Play',
+        url: 'https://play.google.com/store/apps/details?id=com.toupesu.toupesu',
+      },
+      { label: 'Voir le site', url: 'https://www.toupesu.com/' },
+    ],
+    screenshot: {
+      src: '/projects/screens/toupesu-accueil.webp',
+      kind: 'web',
+      alt: 'Accueil de Toupesu avec les aperçus des interfaces web et mobile.',
+    },
+    number: '08',
+  },
+  {
+    id: 'mokaa',
+    title: 'Mokaa',
+    description:
+      'Application de cartes de paiement virtuelles pour les achats en ligne. Elle permet de créer, recharger via Mobile Money, bloquer et débloquer ses cartes, puis de suivre ses opérations. Développement de l’application Flutter.',
+    details: {
+      description:
+        'Application de cartes de paiement virtuelles pour les achats en ligne. Elle permet de créer, recharger via Mobile Money, bloquer et débloquer ses cartes, puis de suivre ses opérations.',
+      contribution: 'Développement de l’application Flutter.',
+    },
+    technologies: ['Flutter'],
+    topics: ['Cartes virtuelles', 'Paiement en ligne', 'Mobile Money'],
+    category: 'mobile',
+    image: '/projects/mokaa.svg',
+    gallery: [
+      {
+        src: '/projects/screens/mokaa-2.webp',
+        alt: 'Deuxième capture officielle de Mokaa sur Google Play.',
+        label: 'Capture Google Play 2',
+      },
+      {
+        src: '/projects/screens/mokaa-3.webp',
+        alt: 'Troisième capture officielle de Mokaa sur Google Play.',
+        label: 'Capture Google Play 3',
+      },
+    ],
+    links: [
+      {
+        label: 'Google Play',
+        url: 'https://play.google.com/store/apps/details?id=cm.freemo.mokaa.mokaa',
+      },
+    ],
+    screenshot: {
+      src: '/projects/screens/mokaa.webp',
+      kind: 'mobile',
+      alt: 'Capture de l’application Mokaa publiée sur Google Play',
+    },
+    number: '09',
   },
   {
     id: 'badgee',
@@ -190,7 +397,9 @@ export const PROJECTS: Project[] = [
     technologies: [],
     topics: ['Gestion d’agence', 'Équipes terrain', 'Suivi des missions'],
     category: 'mobile',
+    additionalCategories: ['web'],
     links: [
+      { label: 'Voir le site', url: 'https://badgee.co/' },
       {
         label: 'Google Play',
         url: 'https://play.google.com/store/apps/details?id=com.dilios.badgee',
@@ -198,28 +407,28 @@ export const PROJECTS: Project[] = [
     ],
     screenshot: {
       src: '/projects/screens/badgee.webp',
-      kind: 'mobile',
-      alt: 'Capture de Badgee publiée sur Google Play',
+      kind: 'web',
+      alt: 'Page officielle de Badgee avec la présentation de la gestion des équipes terrain.',
     },
     image: '/projects/badgee.svg',
-    number: '07',
-  },
-  {
-    id: 'portfolio',
-    title: 'Portfolio',
-    description:
-      'Portfolio interactif inspiré d’un système d’exploitation : fenêtres déplaçables et redimensionnables, ancrage des applications, thèmes personnalisables et assistant local. Sur mobile, le bureau devient un écran d’accueil avec des applications en plein écran.',
-    technologies: ['Angular', 'TypeScript', 'GSAP', 'SCSS', 'Docker'],
-    topics: ['Interface interactive', 'Animations', 'Design responsive'],
-    category: 'web',
-    image: '/projects/portfolio.svg',
-    screenshot: {
-      src: '/projects/screens/portfolio.png',
-      kind: 'web',
-      alt: 'Bureau du portfolio de Bogne Stanley avec sa présentation et ses technologies',
-    },
-    links: [{ label: 'Explorer le portfolio', url: 'https://stanley-bogne.me/' }],
-    number: '08',
+    gallery: [
+      {
+        src: '/projects/screens/badgee-mobile.webp',
+        alt: 'Capture de l’application Badgee publiée sur Google Play.',
+        label: 'Capture Google Play',
+      },
+      {
+        src: '/projects/screens/badgee-2.webp',
+        alt: 'Deuxième capture officielle de Badgee sur Google Play.',
+        label: 'Capture Google Play 2',
+      },
+      {
+        src: '/projects/screens/badgee-3.webp',
+        alt: 'Troisième capture officielle de Badgee sur Google Play.',
+        label: 'Capture Google Play 3',
+      },
+    ],
+    number: '10',
   },
   {
     id: 'get-typed-router',
@@ -236,7 +445,7 @@ export const PROJECTS: Project[] = [
       alt: 'Page officielle du package Get Typed Router sur pub.dev',
     },
     links: [{ label: 'Voir sur pub.dev', url: 'https://pub.dev/packages/get_typed_router' }],
-    number: '09',
+    number: '11',
   },
   {
     id: 'form-validator-x',
@@ -253,7 +462,7 @@ export const PROJECTS: Project[] = [
       alt: 'Page officielle du package Form Validator X sur pub.dev',
     },
     links: [{ label: 'Voir sur pub.dev', url: 'https://pub.dev/packages/form_validator_x' }],
-    number: '10',
+    number: '12',
   },
   {
     id: 'cours-flutter',
@@ -270,7 +479,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     image: '/projects/cours-flutter.svg',
-    number: '11',
+    number: '13',
   },
   {
     id: 'cours-figma',
@@ -287,13 +496,18 @@ export const PROJECTS: Project[] = [
       },
     ],
     image: '/projects/cours-figma.svg',
-    number: '12',
+    number: '14',
   },
   {
     id: 'dev-talk',
     title: 'The Dev Talk Show CMR',
     description:
       'Podcast de conversations sur les parcours et les métiers de la tech au Cameroun et en Afrique : ingénierie logicielle, entrepreneuriat, freelance et place des femmes dans la tech. Participation à l’animation, au montage et au design.',
+    details: {
+      description:
+        'Podcast de conversations sur les parcours et les métiers de la tech au Cameroun et en Afrique. Les épisodes abordent l’ingénierie logicielle, l’entrepreneuriat, le travail indépendant et la place des femmes dans la tech.',
+      contribution: 'Participation à l’animation, au montage et au design.',
+    },
     technologies: [],
     topics: ['Tech en Afrique', 'Parcours professionnels', 'Entretiens'],
     category: 'media',
@@ -304,40 +518,39 @@ export const PROJECTS: Project[] = [
       alt: 'Chaîne YouTube The Dev Talk Show Camer et ses épisodes',
     },
     links: [{ label: 'Voir la chaîne YouTube', url: 'https://www.youtube.com/@TheDevTalkShowCMR' }],
-    number: '13',
+    number: '15',
   },
   {
     id: 'metoua',
     title: 'Metoua',
     description:
       'Service de mobilité réunissant taxi à la demande et covoiturage. Lead développement mobile et backend : choix techniques et réalisation des fonctionnalités de l’application.',
+    details: {
+      description: 'Service de mobilité réunissant taxi à la demande et covoiturage.',
+      contribution:
+        'Pilotage du développement mobile et backend, des choix techniques à la réalisation des fonctionnalités de l’application.',
+    },
     technologies: ['Flutter', 'Spring Boot'],
     topics: ['Mobilité', 'Taxi à la demande', 'Covoiturage'],
     category: 'mobile',
     image: '/projects/metoua.svg',
-    number: '14',
+    number: '16',
   },
   {
     id: 'kusa',
     title: 'Kusa',
     description:
       'Migration d’une API de paiement de NestJS vers Spring Boot. Reprise du backend pour faciliter sa maintenance et accompagner son évolution, en conservant le paiement comme cœur métier.',
+    details: {
+      description:
+        'API de paiement dont le backend a été repris pour faciliter sa maintenance et son évolution.',
+      contribution: 'Migration du backend de NestJS vers Spring Boot.',
+    },
     technologies: ['NestJS', 'Spring Boot'],
     topics: ['Paiements', 'Migration backend', 'API'],
     category: 'backend',
     image: '/projects/kusa.svg',
-    number: '15',
-  },
-  {
-    id: 'afrolancer',
-    title: 'Afrolancer',
-    description:
-      'Plateforme reliant freelances et clients autour de prestations de services. Conception et développement des interfaces Angular pour le parcours web de mise en relation.',
-    technologies: ['Angular'],
-    topics: ['Freelance', 'Mise en relation', 'Interfaces web'],
-    category: 'web',
-    image: '/projects/afrolancer.svg',
-    number: '16',
+    number: '17',
   },
 ];
 export const SKILLS = [
