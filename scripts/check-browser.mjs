@@ -85,16 +85,11 @@ async function waitForProjectCaption(page, index) {
     const caption = slide.querySelector('.project-caption');
     const link = caption.querySelector('a');
     const box = caption.getBoundingClientRect();
-    const stacked = matchMedia('(max-width: 43rem)').matches;
-    const captionFollowsImage = stacked
-      ? box.top >= image.top + image.height * 0.85 &&
-        Math.abs(box.left + box.width / 2 - image.left - image.width / 2) < 25
-      : box.left > image.left + image.width * 0.65;
     return (
       slide.hasAttribute('data-current') &&
       Number(getComputedStyle(caption).opacity) > 0.95 &&
       Number(getComputedStyle(link).opacity) > 0.95 &&
-      captionFollowsImage
+      box.left > image.left + image.width * 0.65
     );
   }, index);
 }
@@ -107,24 +102,11 @@ async function checkStory(page, label) {
   const projects = story.locator('.selection');
   const slides = projects.locator('.project-slide');
   const firstImage = slides.first().locator('.project-image');
-  const heroArt = hero.locator('img.hero-image');
-  const mobile = await page.evaluate(() => matchMedia('(max-width: 43rem)').matches);
   assert.equal(await slides.count(), 4);
   assert.equal(await hero.locator('.technologies').count(), 0);
   assert.doesNotMatch(await hero.innerText(), /Yaoundé|Cameroun/i);
   assert.equal(await hero.getAttribute('data-current'), '');
   await hero.getByRole('heading', { name: /Bogne Stanley/ }).waitFor();
-  await heroArt.waitFor();
-  assert.equal(await heroArt.getAttribute('alt'), '');
-  assert.equal(await heroArt.getAttribute('fetchpriority'), 'high');
-  assert.match(await heroArt.getAttribute('src'), /\/studio\/steel-study\.webp$/);
-  assert.ok(
-    await heroArt.evaluate(async (image) => {
-      await image.decode();
-      return image.naturalWidth;
-    }),
-  );
-  await checkWidth(page);
   const beat = (time) => scrollStory(page, time / 8.8);
 
   await beat(0.48);
@@ -161,15 +143,10 @@ async function checkStory(page, label) {
       Math.abs(box.left + box.width / 2 - (gallery.left + gallery.width / 2)) < 25
     );
   });
-  const centered = await firstImage.boundingBox();
+  const centered = (await firstImage.boundingBox()).x;
   await beat(2.3);
   await waitForProjectCaption(page, 0);
-  const settled = await firstImage.boundingBox();
-  assert.ok(
-    mobile ? settled.y < centered.y - 8 : settled.x < centered.x - 24,
-    mobile ? 'The image moves above the mobile caption' : 'The image slides left',
-  );
-  await checkWidth(page);
+  assert.ok((await firstImage.boundingBox()).x < centered - 24, 'The image slides left');
   await audit(page, label + ' projets choisis');
 
   await beat(2.93);

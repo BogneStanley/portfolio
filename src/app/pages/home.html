@@ -1,31 +1,20 @@
 <div class="home-story">
   <div class="home-stage">
     <section class="home-panel frame hero" id="presentation" aria-labelledby="home-title">
-      <figure class="hero-art" aria-hidden="true">
-        <img
-          ngSrc="/studio/steel-study.webp"
-          alt=""
-          class="hero-image"
-          fill
-          priority
-          sizes="(max-width: 43rem) 100vw, 60vw"
-        />
-      </figure>
       <div class="hero-content">
-        <p class="kicker" data-hero-out>{{ profile.role }}</p>
+        <p class="kicker"><span class="dot" aria-hidden="true"></span>{{ profile.role }}</p>
         <h1 id="home-title" class="display hero-title" tabindex="-1">
-          <span class="hero-given" data-hero-title>Bogne</span>
-          <span class="hero-surname">
-            <span data-hero-title>Stanley</span
-            ><span class="scene-square" data-square aria-hidden="true"></span>
-          </span>
+          Bogne
+          <span class="hero-surname"
+            >Stanley<span class="scene-square" data-square aria-hidden="true"></span
+          ></span>
         </h1>
-        <p class="lede" data-hero-out>{{ profile.introduction }}</p>
-        <a routerLink="/projets" class="action" data-hero-out
+        <p class="lede">{{ profile.introduction }}</p>
+        <a routerLink="/projets" class="action"
           >Voir les projets <span aria-hidden="true">↗</span></a
         >
       </div>
-      <a [routerLink]="[]" fragment="selection" class="scene-cue" data-hero-out
+      <a [routerLink]="[]" fragment="selection" class="scene-cue"
         >Défiler <span aria-hidden="true">↓</span></a
       >
     </section>
@@ -51,50 +40,27 @@
         </header>
 
         <div class="project-gallery">
-          @for (project of selected; track project.id; let order = $index, count = $count) {
-            <article
-              class="project-slide"
-              [attr.data-project]="project.id"
-              [attr.aria-labelledby]="'home-' + project.id + '-title'"
-            >
+          @for (project of selected; track project.id) {
+            <article class="project-slide" [attr.aria-labelledby]="'home-' + project.id + '-title'">
               <div
                 class="project-image"
                 [class.project-image--mobile]="project.image.kind === 'mobile'"
               >
-                @if (project.companion; as companion) {
-                  <div class="project-media-companion" aria-hidden="true">
-                    <img [ngSrc]="companion.src" alt="" fill sizes="25vw" />
-                  </div>
-                }
-                <div class="project-media-image">
-                  <img
-                    [ngSrc]="project.image.src"
-                    [alt]="project.image.alt"
-                    fill
-                    sizes="(max-width: 43rem) 84vw, 45vw"
-                  />
-                </div>
+                <img
+                  [ngSrc]="project.image.src"
+                  [alt]="project.image.alt"
+                  fill
+                  sizes="(max-width: 680px) 48vw, 50vw"
+                />
               </div>
               <div class="project-caption">
-                <div class="project-caption-meta">
-                  <span class="selection-progress" aria-hidden="true"
-                    >{{ order + 1 }} / {{ count }}</span
-                  >
-                  <p class="project-type">
-                    <app-scene-text [text]="categories[project.category]" />
-                  </p>
-                </div>
+                <p class="project-type"><app-scene-text [text]="categories[project.category]" /></p>
                 <h3 [id]="'home-' + project.id + '-title'">
                   <app-scene-text [text]="project.title" />
                 </h3>
                 <p class="project-summary">
-                  <app-scene-text [text]="project.summary" />
+                  <app-scene-text [text]="project.topics.join(' · ')" />
                 </p>
-                <ul class="project-card-tags" role="list" aria-label="Technologies">
-                  @for (technology of project.technologies.slice(0, 3); track technology) {
-                    <li>{{ technology }}</li>
-                  }
-                </ul>
                 <a
                   [routerLink]="['/projets', project.id]"
                   class="text-link"
@@ -119,7 +85,6 @@
       tabindex="-1"
       aria-labelledby="home-contact-title"
     >
-      <span class="contact-mark" aria-hidden="true">?</span>
       <div class="contact-content">
         <h2 class="section-title" id="home-contact-title">
           <app-scene-text [text]="'Un projet en tête ?'" />

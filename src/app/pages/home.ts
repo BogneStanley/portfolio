@@ -6,7 +6,7 @@ import {
   FEATURED_PROJECTS,
   PROFILE,
   PROJECT_CATEGORIES,
-  projectGallery,
+  projectCover,
   SOCIAL_PROFILES,
 } from '../data/portfolio';
 import { MotionPreference } from '../motion/motion-preference';
@@ -18,32 +18,21 @@ const PROJECT_REST = 0.78;
 const PROJECTS_READY = 1.45;
 const CONTACT_READY = 7.22;
 const FOOTER_READY = 8.7;
-const FEATURED_SUMMARIES: Partial<Record<string, string>> = {
-  freemopay: 'Organiser une tontine, suivre les cotisations et consulter les bilans de groupe.',
-  toupesu: 'Créer une tontine, cotiser à distance et changer de devises depuis son téléphone.',
-  'get-typed-router': 'Générer des routes et des arguments typés à partir de pages Flutter.',
-  portfolio: 'Un portfolio pensé comme un bureau, avec ses fenêtres et son assistant local.',
-};
 
 @Component({
   selector: 'app-home',
   imports: [RouterLink, NgOptimizedImage, SceneText],
   templateUrl: './home.html',
-  styleUrls: ['./home.scss', './home-hero.scss', './home-projects.scss', './home-project-art.scss'],
+  styleUrls: ['./home.scss', './home-projects.scss'],
 })
 export class HomePage {
   protected readonly profile = PROFILE;
   protected readonly social = SOCIAL_PROFILES;
   protected readonly motion = inject(MotionPreference);
-  protected readonly selected = FEATURED_PROJECTS.map((project) => {
-    const [image, companion] = projectGallery(project);
-    return {
-      ...project,
-      image,
-      companion: companion?.kind === 'mobile' ? companion : undefined,
-      summary: FEATURED_SUMMARIES[project.id] ?? project.description,
-    };
-  });
+  protected readonly selected = FEATURED_PROJECTS.map((project) => ({
+    ...project,
+    image: projectCover(project),
+  }));
   protected readonly categories = PROJECT_CATEGORIES;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -61,12 +50,8 @@ export class HomePage {
 
       media.add('(min-width: 19rem) and (min-height: 34rem)', () => {
         story.setAttribute('data-staged', '');
-        const heroArt = hero.querySelector<HTMLElement>('.hero-image')!;
-        const heroTitle = hero.querySelectorAll('[data-hero-title]');
-        const heroDetails = hero.querySelectorAll('[data-hero-out]');
         const heading = projects.querySelector('.selection-heading')!;
         const contactContent = contact.querySelector('.contact-content')!;
-        const contactMark = contact.querySelector('.contact-mark')!;
         const footerContent = footer.querySelector('.footer-content')!;
         const projectIndexLink = heading.querySelector('a')!;
         const projectCue = projects.querySelector('.scene-cue')!;
@@ -75,31 +60,15 @@ export class HomePage {
         const footerArrows = footerContent.querySelectorAll('address a > span');
         const wipes = Array.from(stage.querySelectorAll<HTMLElement>('.scene-wipe'));
 
-        gsap.set([projects, contact, contactMark, footer, ...wipes], { opacity: 0 });
+        gsap.set([projects, contact, footer, ...wipes], { opacity: 0 });
         gsap.set([projects, contact, footer], { zIndex: (index) => index + 1 });
         gsap.set(stage.querySelectorAll('.scene-letter'), { opacity: 0, yPercent: 38 });
-        gsap.set(heroArt, { scale: 1.04 });
         gsap.set([projectIndexLink, projectCue, ...contactActions, ...footerArrows, footerMotion], {
           opacity: 0,
         });
         gsap.set(heading.querySelector('[data-square]'), { opacity: 0 });
 
         const timeline = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-        const narrow = window.matchMedia('(max-width: 43rem)');
-        const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-        const panX = gsap.quickTo(heroArt, 'x', { duration: 0.75, ease: 'power3.out' });
-        const panY = gsap.quickTo(heroArt, 'y', { duration: 0.75, ease: 'power3.out' });
-        const moveArtwork = (event: PointerEvent) => {
-          if (!pointer.matches || event.pointerType !== 'mouse') return;
-          panX((event.clientX / window.innerWidth - 0.5) * 20);
-          panY((event.clientY / window.innerHeight - 0.5) * 16);
-        };
-        const resetArtwork = () => {
-          panX(0);
-          panY(0);
-        };
-        hero.addEventListener('pointermove', moveArtwork, { passive: true });
-        hero.addEventListener('pointerleave', resetArtwork);
 
         function revealLetters(element: Element, time: number, stagger = 0.22): void {
           timeline.to(
@@ -152,22 +121,11 @@ export class HomePage {
         }
 
         expandSquare(0, hero, projects, 0.12, 0.98);
-        timeline
-          .to(heroArt, { scale: 1.2, rotation: -2, duration: 0.94, ease: 'power1.in' }, 0)
-          .to(heroArt, { opacity: 0.28, duration: 0.68 }, 0.12)
-          .to(heroDetails, { opacity: 0, y: -14, stagger: 0.045, duration: 0.32 }, 0.14)
-          .fromTo(
-            heroTitle,
-            { clipPath: 'inset(-18% -15% -18% -15%)' },
-            {
-              clipPath: 'inset(-18% -15% 100% -15%)',
-              duration: 0.37,
-              stagger: 0.095,
-              ease: 'power2.inOut',
-              immediateRender: false,
-            },
-            0.19,
-          );
+        timeline.to(
+          hero.querySelectorAll('.hero-content, .scene-cue'),
+          { opacity: 0, duration: 0.5 },
+          0.24,
+        );
         revealLetters(heading, 1.04);
         timeline.to(
           [projectIndexLink, heading.querySelector('[data-square]')],
@@ -177,38 +135,22 @@ export class HomePage {
 
         for (const [index, slide] of slides.entries()) {
           const image = slide.querySelector<HTMLElement>('.project-image')!;
-          const shot = image.querySelector<HTMLElement>('.project-media-image')!;
-          const companion = image.querySelector('.project-media-companion img');
           const caption = slide.querySelector<HTMLElement>('.project-caption')!;
-          const details = caption.querySelectorAll('.selection-progress, .project-card-tags, a');
+          const link = caption.querySelector('a')!;
           const start = FIRST_PROJECT + index * PROJECT_LENGTH;
-          gsap.set([image, caption, ...details], { opacity: 0 });
+          gsap.set([image, caption, link], { opacity: 0 });
 
           timeline
             .fromTo(
               image,
               {
                 x: () => (slide.clientWidth - image.offsetWidth) / 2,
-                y: () => (narrow.matches ? window.innerHeight * 0.095 : 24),
-                clipPath: 'inset(14% 0 8% 0)',
+                y: 22,
               },
-              {
-                y: () => (narrow.matches ? window.innerHeight * 0.07 : 0),
-                opacity: 1,
-                clipPath: 'inset(-4% -4% -4% -4%)',
-                duration: 0.28,
-                ease: 'power2.out',
-                immediateRender: false,
-              },
+              { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out', immediateRender: false },
               start,
             )
-            .fromTo(
-              shot,
-              { scale: 1.13 },
-              { scale: 1, duration: 0.63, immediateRender: false },
-              start,
-            )
-            .to(image, { x: 0, y: 0, duration: 0.34, ease: 'power2.inOut' }, start + 0.32)
+            .to(image, { x: 0, duration: 0.34, ease: 'power2.inOut' }, start + 0.32)
             .fromTo(
               caption,
               { x: 18 },
@@ -220,7 +162,7 @@ export class HomePage {
               },
               start + 0.45,
             )
-            .to(details, { opacity: 1, duration: 0.11, stagger: 0.02 }, start + 0.61)
+            .to(link, { opacity: 1, duration: 0.12 }, start + 0.63)
             .to(
               image,
               {
@@ -228,27 +170,13 @@ export class HomePage {
                   -image.offsetWidth -
                   (slide.getBoundingClientRect().left - stage.getBoundingClientRect().left) -
                   24,
-                duration: 0.16,
+                duration: 0.15,
                 ease: 'power2.in',
               },
-              start + 0.87,
+              start + 0.85,
             )
             .to(caption, { opacity: 0, x: 24, duration: 0.1 }, start + 1.01);
           revealLetters(caption, start + 0.46, 0.17);
-          if (companion) {
-            timeline.fromTo(
-              companion,
-              { opacity: 0, yPercent: 14 },
-              {
-                opacity: 1,
-                yPercent: 0,
-                duration: 0.32,
-                ease: 'power2.out',
-                immediateRender: false,
-              },
-              start + 0.23,
-            );
-          }
         }
 
         timeline.to(projectCue, { opacity: 1, duration: 0.14 }, 5.47);
@@ -257,19 +185,6 @@ export class HomePage {
           [projectIndexLink, projectCue, heading.querySelector('app-scene-text')],
           { opacity: 0, duration: 0.34 },
           6.13,
-        );
-        timeline.fromTo(
-          contactMark,
-          { yPercent: 24, rotation: -8 },
-          {
-            opacity: 1,
-            yPercent: 0,
-            rotation: 0,
-            duration: 0.5,
-            ease: 'power3.out',
-            immediateRender: false,
-          },
-          6.66,
         );
         revealLetters(contactContent, 6.71);
         timeline.to(contactActions, { opacity: 1, duration: 0.09, stagger: 0.025 }, 7.07);
@@ -369,8 +284,6 @@ export class HomePage {
         if (fragment && Object.hasOwn(anchors, fragment)) showTime(anchors[fragment]);
         return () => {
           scrollEvents.unsubscribe();
-          hero.removeEventListener('pointermove', moveArtwork);
-          hero.removeEventListener('pointerleave', resetArtwork);
           story.removeEventListener('focusin', onFocus);
           currentPanel?.removeAttribute('data-current');
           currentSlide?.removeAttribute('data-current');
