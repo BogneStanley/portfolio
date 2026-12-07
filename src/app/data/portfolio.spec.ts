@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FEATURED_PROJECTS, PROJECTS, projectGallery } from './portfolio';
+import { PROJECTS } from './portfolio';
 
 describe('Project catalogue', () => {
   it('preserves all original projects and adds the supplied references once', () => {
@@ -29,20 +29,9 @@ describe('Project catalogue', () => {
       PROJECTS.map((_, index) => String(index + 1).padStart(2, '0')),
     );
     expect(PROJECTS.find((project) => project.id === 'portfolio')?.links).toContainEqual({
-      label: 'Code source de la version 1',
-      url: 'https://github.com/BogneStanley/portfolio/tree/v1.0.0',
+      label: 'Explorer le portfolio',
+      url: 'https://stanley-bogne.me/',
     });
-  });
-  it('keeps the featured order and falls back to the original cover', () => {
-    expect(FEATURED_PROJECTS.map(({ id }) => id)).toEqual([
-      'freemopay',
-      'toupesu',
-      'get-typed-router',
-      'portfolio',
-    ]);
-    expect(projectGallery(FEATURED_PROJECTS[0])).toHaveLength(3);
-    const kusa = PROJECTS.find(({ id }) => id === 'kusa')!;
-    expect(projectGallery(kusa).map(({ src }) => src)).toEqual([kusa.image]);
   });
   it('provides external links and locally hosted screenshots for the seven linked products', () => {
     for (const id of [

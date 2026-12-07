@@ -4,7 +4,6 @@ export type ChatSource = 'about' | 'projects' | 'skills' | 'experiences' | 'cont
 export interface PortfolioAnswer {
   text: string;
   sources: ChatSource[];
-  projectIds?: string[];
 }
 
 function normalize(value: string): string {
@@ -56,7 +55,6 @@ export function answerPortfolio(question: string): PortfolioAnswer {
     sections.push({
       text: `Voici ${projects.length ? 'le détail des projets demandés' : 'les projets présentés'} dans le portfolio :\n\n${selection.map((project) => `${project.title} — ${project.description}\nDomaines : ${project.topics.join(', ')}.${project.technologies.length ? '\nTechnologies : ' + project.technologies.join(', ') + '.' : ''}`).join('\n\n')}`,
       sources: ['projects'],
-      projectIds: projects.length ? projects.map(({ id }) => id) : undefined,
     });
   }
   const technologies = [...new Set(SKILLS.flatMap((group) => group.items))];
@@ -120,32 +118,25 @@ export function answerPortfolio(question: string): PortfolioAnswer {
     });
   if (
     !missing &&
-    matches(/\b(contact\w*|mail|email|e-mail|joindre|ecrire|collabor\w*|telephone|tel|numero)\b/)
+    matches(
+      /\b(contact\w*|mail|email|e-mail|joindre|ecrire|collabor\w*|telephone|tel|numero|cv|curriculum)\b/,
+    )
   )
     sections.push({
-      text: `Vous pouvez joindre ${PROFILE.name} à ${PROFILE.email} ou au ${PROFILE.phone}. Il est basé à ${PROFILE.location}.`,
+      text: `Vous pouvez joindre ${PROFILE.name} à ${PROFILE.email} ou au ${PROFILE.phone}. Il est basé à ${PROFILE.location}. Son CV au format PDF est téléchargeable depuis le dossier Contact.`,
       sources: ['contact'],
     });
-  if (matches(/\b(cv|curriculum)\b/)) {
-    sections.push({
-      text: 'Le CV au format PDF est téléchargeable depuis la page Profil.',
-      sources: ['about'],
-    });
-  }
   if (matches(/\b(linkedin|github|reseaux|reseau|social|sociaux)\b/)) {
     sections.push({
-      text: `Retrouvez ${PROFILE.name} sur LinkedIn et GitHub depuis la page Contact.`,
+      text: `Retrouvez ${PROFILE.name} sur LinkedIn et GitHub via les liens ci-dessous.`,
       sources: ['contact'],
     });
   }
-  if (sections.length) {
-    const projectIds = [...new Set(sections.flatMap((section) => section.projectIds ?? []))];
+  if (sections.length)
     return {
       text: sections.map((section) => section.text).join('\n\n'),
       sources: [...new Set(sections.flatMap((section) => section.sources))],
-      ...(projectIds.length ? { projectIds } : {}),
     };
-  }
   if (matches(/\b(bonjour|salut|hello|coucou|merci)\b/))
     return {
       text: `Bonjour ! Je peux vous présenter ${PROFILE.name}, ses projets, ses compétences ou son parcours. Que souhaitez-vous découvrir ?`,

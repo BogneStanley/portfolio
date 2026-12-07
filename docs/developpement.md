@@ -7,7 +7,9 @@ npm ci
 npm start
 ```
 
-Le serveur de développement écoute sur `http://localhost:4200`. Les contenus sont dans `src/app/data/portfolio.ts` et les captures dans `public/projects`.
+Le serveur est accessible sur `http://localhost:4200`. Les contenus sont dans `src/app/data/portfolio.ts` ; les captures et couvertures sont dans `public/projects`. Le guide pédagogique se trouve dans [docs/guide-portfolio.md](guide-portfolio.md).
+
+## Validation et build
 
 ```sh
 npm test -- --watch=false
@@ -16,23 +18,12 @@ npm run test:deploy
 npm run build
 ```
 
-Le test de déploiement utilise Bash et les liens symboliques de Linux. Le build prérend les pages dans `dist/portfolio/browser`, écrit le sitemap et utilise `https://stanley-bogne.me` pour les URL publiques par défaut. Pour une autre origine HTTPS, définissez `SITE_URL` à la compilation.
+Le résultat statique est dans `dist/portfolio/browser`. Le build génère `robots.txt` et `sitemap.xml`, et adapte les URL canonique, Open Graph et JSON-LD à `SITE_URL`. Le domaine par défaut est `https://stanley-bogne.me` ; remplacez-le avant publication si nécessaire :
 
 ```sh
 SITE_URL=https://portfolio.example.com npm run build
 ```
 
-Pour vérifier l’image Docker localement, démarrez Nginx depuis la racine du dépôt.
+`SITE_URL` doit être une origine HTTPS sans chemin. Le code source reste inchangé. Le portfolio est une application cliente : Nginx sert les fichiers statiques, sans serveur Node en production.
 
-```sh
-docker build -t portfolio:local .
-docker run --rm --name portfolio-local -p 127.0.0.1:8080:80 portfolio:local
-```
-
-Dans un second terminal, lancez les vérifications HTTP et navigateur.
-
-```sh
-node scripts/check-http.mjs http://127.0.0.1:8080
-npx playwright install chromium
-npm run test:browser -- http://127.0.0.1:8080
-```
+Les commandes sont exécutées depuis la racine du dépôt. Le [guide pédagogique](guide-portfolio.md) détaille les composants et les interactions.

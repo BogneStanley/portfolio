@@ -1,6 +1,6 @@
 # Sources des projets
 
-Le catalogue contient seize fiches. Les descriptions des produits proviennent des liens fournis par Stanley. Les technologies et contributions personnelles sont reprises du portfolio et du CV lorsqu’elles sont documentées.
+Le catalogue conserve les neuf projets précédents et contient désormais quinze fiches. Les descriptions des produits proviennent des liens fournis par Stanley ; les technologies et contributions personnelles déjà présentes restent issues du CV. Les nouvelles fiches ne supposent ni technologie ni rôle précis non renseigné.
 
 | Fiche                      | Source publique                                                          |
 | -------------------------- | ------------------------------------------------------------------------ |
@@ -20,9 +20,7 @@ Les captures des cinq applications mobiles proviennent de leurs fiches Google Pl
 
 ## Organisation
 
-L’index propose un filtre par catégorie. Chaque fiche affiche les domaines ou fonctionnalités ainsi que les technologies confirmées. L’assistant local utilise le même catalogue pour relier une réponse à la fiche correspondante.
-
-Deux vues supplémentaires issues de Google Play complètent chacune des galeries FreemoPay et Toupesu. La galerie du portfolio v1 utilise les deux captures de l’ancienne interface présentes dans le dépôt.
+`ProjectCard` rassemble présentation, captures, domaines et liens externes. Les technologies inconnues sont remplacées visuellement par les domaines fonctionnels. Le filtre Formation regroupe les deux playlists ; l’assistant local retrouve aussi les nouveaux projets et les cours depuis la source de données commune.
 
 ## Packages et podcast
 
@@ -34,7 +32,7 @@ Les captures de ces trois pages publiques sont intégrées aux cadres du portfol
 
 ## Descriptions et classement
 
-Les descriptions précisent le public ou le besoin, les usages principaux et la contribution de Stanley lorsqu’elle est documentée.
+Les quinze descriptions précisent le public ou le besoin, les usages principaux et, lorsque le CV le confirme, la contribution de Stanley. Aucun gain chiffré, technologie ou rôle supplémentaire n’est déduit d’une page publique.
 
 Les catégories décrivent le format du livrable : applications mobiles, applications web, API et backend, packages Flutter, podcast et formations. `web` remplace `frontend`, car une page publique ne démontre pas que la contribution était limitée au frontend.
 
